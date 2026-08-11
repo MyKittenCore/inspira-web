@@ -62,7 +62,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | EP-06 | La página web **debe** mostrar al **usuario** al equipo que trabaja dentro de la clínica. |
 | EP-07 | La página web **debe** mostrar al **usuario** fotografías de casos reales de sus tratamientos, el antes y el después del tratamiento. |
 | EP-08 | La página web **debe** permitir al **usuario** ver una clasificación de casos por tipo de tratamiento con su respectivo "antes y después". |
-| EP-09 | La página web **debe** mostrar al **usuario** las *reviews* de sus pacientes por medio de Google Maps. |
+| EP-09 | La página web **debe** mostrar al **usuario** las *reviews* de sus pacientes por medio de [Google Maps](https://maps.app.goo.gl/VGspmcsUAWbyBTPR9). |
 | EP-10 | La página web **debe** permitir al **usuario** llenar un formulario para dejar una review. |
 | EP-11 | La página web **debe** permitir al **usuario** conocer la trayectoria profesional, especialidad y cédula de cada odontólogo mediante un perfil individual. |
 | EP-12 | La página web **debe** mostrar al **usuario** accesos directos (iconos/enlaces) a las redes sociales de la clínica (Instagram, Facebook) para generar tráfico cruzado entre canales. |
@@ -73,79 +73,129 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 
 | ID | Categoría | Descripción | Métrica / Umbral |
 |---|---|---|---|
-| RNF-01 | Rendimiento | | |
-| RNF-02 | Seguridad | | |
-| RNF-03 | Disponibilidad | | |
-| RNF-04 | Usabilidad | | |
-| RNF-05 | Escalabilidad | | |
+| RNF-01 | Rendimiento | El sitio debe cargar rápidamente incluso en conexiones móviles, ya que buena parte del tráfico proviene de redes sociales. | Tiempo de carga de la página de inicio ≤ 3 segundos en conexión 4G. |
+| RNF-02 | Seguridad | El sitio debe servirse bajo conexión cifrada y los formularios (reviews, contacto) deben estar protegidos contra spam y envíos automatizados. | Certificado SSL/HTTPS activo; formularios con validación y protección anti-spam (ej. captcha). |
+| RNF-03 | Disponibilidad | El sitio debe estar disponible de forma continua para no perder oportunidades de contacto de pacientes. | Disponibilidad (uptime) ≥ 99% mensual. |
+| RNF-04 | Usabilidad | El sitio debe ser fácil de navegar desde dispositivos móviles, dado que gran parte del tráfico llega desde Instagram y Facebook. | Diseño responsive (mobile-first); acceso a WhatsApp, ubicación y tratamientos en máximo 3 clics desde el inicio. |
+| RNF-05 | Escalabilidad | La estructura del sitio debe permitir agregar nuevos tratamientos, odontólogos y casos de "antes y después" sin rediseñar el sitio. | Nuevo contenido (tratamiento, odontólogo, caso) publicable sin intervención de desarrollo. |
 
 ## 6. Reglas de Negocio
 
 | ID | Regla | Descripción |
 |---|---|---|
-| RN-01 | Evitar muchos banners al usuario | |
-| RN-02 | | |
+| RN-01 | Evitar muchos banners al usuario | El sitio debe evitar el uso excesivo de banners o pop-ups que interrumpan la experiencia del usuario. |
+| RN-02 | Consentimiento para fotografías de pacientes | Toda fotografía de "antes y después" publicada debe contar con el consentimiento informado del paciente. |
+| RN-03 | Contacto único vía WhatsApp | El botón de WhatsApp debe dirigir siempre al número oficial de la clínica y estar visible en todas las páginas del sitio. |
+| RN-04 | Origen de las reviews | Las reviews mostradas en el sitio deben provenir únicamente de Google Maps como fuente verificada; no se editará su contenido. |
 
 ## 7. Casos de Uso / Historias de Usuario
 
-### Historia de Usuario US-01
-- **Como** [rol]
-- **Quiero** [funcionalidad]
-- **Para** [beneficio/objetivo]
+### Historia de Usuario US-01 (EP-02)
+- **Como** paciente o posible paciente
+- **Quiero** encontrar un botón de WhatsApp visible en cualquier página del sitio
+- **Para** poder agendar una cita rápidamente sin buscar un número de contacto
 
 **Criterios de aceptación:**
-- [ ] Criterio 1
-- [ ] Criterio 2
+- [ ] El botón de WhatsApp es visible en el encabezado o como botón flotante en todas las páginas.
+- [ ] Al presionarlo, se abre una conversación de WhatsApp con el número oficial de la clínica.
+- [ ] El botón es visible y funcional tanto en móvil como en escritorio.
 
-## 8. Flujos y Diagramas (opcional)
+### Historia de Usuario US-02 (EP-03)
+- **Como** posible paciente
+- **Quiero** ver la lista de tratamientos que ofrece la clínica
+- **Para** saber si Inspira cuenta con el servicio que necesito antes de contactar
 
-Adjuntar o describir diagramas de flujo, wireframes, mockups o diagramas de arquitectura relevantes.
+**Criterios de aceptación:**
+- [ ] Existe una sección o página con el listado de tratamientos disponibles.
+- [ ] Cada tratamiento cuenta con una breve descripción.
+- [ ] Desde la sección de tratamientos es posible acceder al botón de WhatsApp.
 
-## 9. Integraciones y Dependencias
+### Historia de Usuario US-03 (EP-07, EP-08)
+- **Como** posible paciente
+- **Quiero** ver fotografías reales de "antes y después" clasificadas por tipo de tratamiento
+- **Para** evaluar la calidad del trabajo de la clínica en el tratamiento que me interesa
+
+**Criterios de aceptación:**
+- [ ] Las fotografías de casos reales están agrupadas por tipo de tratamiento.
+- [ ] Cada caso muestra claramente la imagen "antes" y la imagen "después".
+- [ ] Todas las fotografías publicadas cuentan con consentimiento informado del paciente (RN-02).
+
+### Historia de Usuario US-04 (EP-09, EP-10)
+- **Como** posible paciente
+- **Quiero** ver las reseñas de otros pacientes y poder dejar la mía
+- **Para** generar confianza antes de agendar una cita y compartir mi propia experiencia
+
+**Criterios de aceptación:**
+- [ ] El sitio muestra las reviews existentes de la clínica en Google Maps.
+- [ ] Existe un formulario para que el usuario deje una nueva review.
+- [ ] El formulario valida los campos obligatorios antes de enviarse.
+
+### Historia de Usuario US-05 (EP-11)
+- **Como** posible paciente
+- **Quiero** conocer la trayectoria profesional y especialidad de cada odontólogo
+- **Para** elegir con confianza al profesional que atenderá mi tratamiento
+
+**Criterios de aceptación:**
+- [ ] Cada odontólogo cuenta con un perfil individual accesible desde la sección de equipo.
+- [ ] El perfil muestra especialidad, cédula profesional y trayectoria.
+- [ ] Es posible volver a la sección de equipo desde el perfil individual.
+
+## 8. Integraciones y Dependencias
 
 | Sistema/Servicio | Tipo de integración | Descripción | Responsable |
 |---|---|---|---|
-| | | | |
+| WhatsApp (enlace directo / wa.me) | Comunicación | Botón que abre un chat de WhatsApp con el número oficial de la clínica para agendar citas (EP-02). | Equipo de Inspira |
+| Google Maps | Visualización y reseñas | Muestra la ubicación de la clínica (EP-04) y las reviews de pacientes (EP-09). | Desarrollador |
+| Instagram | Redes sociales | Enlace desde el sitio hacia el perfil de Instagram de la clínica (EP-12). | Equipo de Inspira |
+| Facebook | Redes sociales | Enlace desde el sitio hacia la página de Facebook de la clínica (EP-12). | Equipo de Inspira |
 
 ## 10. Datos e Información
 
-- **Fuentes de datos:**
-- **Datos sensibles/personales involucrados:**
-- **Requisitos de privacidad/cumplimiento (ej. protección de datos):**
+- **Fuentes de datos:** información y material proporcionados por la clínica (tratamientos, equipo, fotografías de casos), reseñas publicadas en Google Maps, datos ingresados por los usuarios en el formulario de reviews.
+- **Datos sensibles/personales involucrados:** fotografías de pacientes ("antes y después"), nombre y datos de contacto de quienes completan el formulario de reviews.
+- **Requisitos de privacidad/cumplimiento (ej. protección de datos):** consentimiento informado del paciente antes de publicar cualquier fotografía (RN-02); aviso de privacidad visible en el sitio; tratamiento de datos personales conforme a la normativa de protección de datos aplicable.
 
 ## 11. Restricciones
 
-- Tecnológicas:
-- Presupuestarias:
-- De tiempo:
-- Regulatorias/legales:
+- Tecnológicas: el sitio debe integrarse con WhatsApp y Google Maps; en esta primera versión no incluye sistema de agendamiento de citas en línea ni pagos.
+- Presupuestarias: por definir junto con el cliente (Inspira).
+- De tiempo: fecha de lanzamiento por definir junto con el cliente.
+- Regulatorias/legales: cumplimiento de normativa de protección de datos personales aplicable a la información de pacientes y uso de imágenes con consentimiento.
 
 ## 12. Supuestos
 
-- Listar los supuestos bajo los cuales se realiza el levantamiento.
+- El cliente proporcionará el contenido (fotografías, textos, información de tratamientos y del equipo).
+- El número de WhatsApp y las cuentas de Instagram y Facebook ya existen y estarán disponibles para integrarse al sitio.
+- Esta primera versión del sitio es informativa/de presencia digital; no incluye agendamiento de citas en línea ni pagos.
+- El hosting y el dominio serán gestionados por el equipo de Inspira o su proveedor.
 
 ## 13. Riesgos Identificados
 
 | Riesgo | Probabilidad | Impacto | Mitigación |
 |---|---|---|---|
-| | | | |
+| Retraso en la entrega de contenido y fotografías por parte del cliente | Media | Alto | Definir una fecha límite de entrega de material y usar contenido genérico temporal si es necesario. |
+| Publicación de fotografías de pacientes sin consentimiento | Baja | Alto | Solicitar y archivar el consentimiento informado antes de publicar cualquier caso (RN-02). |
+| Baja adopción del formulario de reviews del sitio | Media | Bajo | Priorizar y destacar las reviews existentes de Google Maps como canal principal de prueba social. |
+| Dependencia de servicios externos (WhatsApp, Google Maps) | Baja | Medio | Mantener visible un número telefónico y dirección como respaldo ante fallas de las integraciones. |
 
 ## 14. Criterios de Éxito del Proyecto
 
-- Indicadores medibles que determinarán si el desarrollo cumplió su objetivo.
+- Incremento del tráfico al sitio web proveniente de Instagram y Facebook (NEC-02).
+- Aumento de contactos vía WhatsApp originados desde el sitio.
+- Publicación de perfiles individuales de todos los odontólogos activos de la clínica (NEC-03).
+- Sitio funcional y usable correctamente en dispositivos móviles y de escritorio.
+- Consolidación del dominio propio como canal principal de información, reduciendo la dependencia de enlaces externos en redes sociales.
 
 ## 15. Glosario de Términos
 
 | Término | Definición |
 |---|---|
-| | |
-
-## 16. Aprobaciones
-
-| Rol | Nombre | Fecha | Firma/Visto Bueno |
-|---|---|---|---|
-| Solicitante | | | |
-| Líder técnico | | | |
-| Product Owner | | | |
+| Épica | Funcionalidad de alto nivel del sistema que agrupa uno o más requerimientos e historias de usuario. |
+| RNF | Requerimiento No Funcional: condición de calidad que debe cumplir el sistema (rendimiento, seguridad, usabilidad, etc.). |
+| RN | Regla de Negocio: condición o restricción impuesta por el negocio que el sistema debe respetar. |
+| Antes y después | Par de fotografías que muestran el estado de un paciente previo y posterior a un tratamiento dental. |
+| Lead | Contacto potencial (paciente) generado a través de un canal digital, por ejemplo vía WhatsApp o el formulario de reviews. |
+| CTA (Call to Action) | Elemento del sitio (botón o enlace) que invita al usuario a realizar una acción, como agendar por WhatsApp. |
+| Responsive | Diseño que se adapta correctamente a distintos tamaños de pantalla (móvil, tablet, escritorio). |
 
 ---
