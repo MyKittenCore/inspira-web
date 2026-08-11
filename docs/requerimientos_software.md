@@ -68,6 +68,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | EP-12 | La página web **debe** mostrar al **usuario** accesos directos (iconos/enlaces) a las redes sociales de la clínica (Instagram, Facebook) para generar tráfico cruzado entre canales. |
 | EP-13 | La página web **debe** mostrar al **usuario** información de contacto general de la clínica (teléfono, correo electrónico y horario de atención). |
 | EP-14 | La página web **debe** mostrar al **usuario** la misión, visión y valores de la clínica. |
+| EP-15 | La página web **debe** mostrar al **usuario**, dentro de la sección de tratamientos, reels de Instagram con contenido educativo relacionado al cuidado del tratamiento y la higiene bucal. |
 
 ## 5. Requerimientos No Funcionales
 
@@ -140,6 +141,16 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 - [ ] El perfil muestra especialidad, cédula profesional y trayectoria.
 - [ ] Es posible volver a la sección de equipo desde el perfil individual.
 
+### Historia de Usuario US-06 (EP-15)
+- **Como** paciente o posible paciente
+- **Quiero** ver vídeos o reels de la clínica
+- **Para** tener conocimiento sobre los cuidados de los tratamientos que se realizan dentro de la clínica o higiene bucal. 
+
+**Criterios de aceptación:**
+- [ ] Dentro de la pestaña de los tratamientos se agregan vídeos de instagram que van de acuerdo al tema del tratamiento. 
+- [ ] El vídeo se puede reproducir dentro del navegador.
+- [ ] Se invita al usuario a ver más contenido que ayuda al cuidado de su higiene bucal. 
+
 ## 8. Integraciones y Dependencias
 
 | Sistema/Servicio | Tipo de integración | Descripción | Responsable |
@@ -149,27 +160,27 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | Instagram | Redes sociales | Enlace desde el sitio hacia el perfil de Instagram de la clínica (EP-12). | Equipo de Inspira |
 | Facebook | Redes sociales | Enlace desde el sitio hacia la página de Facebook de la clínica (EP-12). | Equipo de Inspira |
 
-## 10. Datos e Información
+## 9. Datos e Información
 
 - **Fuentes de datos:** información y material proporcionados por la clínica (tratamientos, equipo, fotografías de casos), reseñas publicadas en Google Maps, datos ingresados por los usuarios en el formulario de reviews.
 - **Datos sensibles/personales involucrados:** fotografías de pacientes ("antes y después"), nombre y datos de contacto de quienes completan el formulario de reviews.
 - **Requisitos de privacidad/cumplimiento (ej. protección de datos):** consentimiento informado del paciente antes de publicar cualquier fotografía (RN-02); aviso de privacidad visible en el sitio; tratamiento de datos personales conforme a la normativa de protección de datos aplicable.
 
-## 11. Restricciones
+## 10. Restricciones
 
 - Tecnológicas: el sitio debe integrarse con WhatsApp y Google Maps; en esta primera versión no incluye sistema de agendamiento de citas en línea ni pagos.
 - Presupuestarias: por definir junto con el cliente (Inspira).
 - De tiempo: fecha de lanzamiento por definir junto con el cliente.
 - Regulatorias/legales: cumplimiento de normativa de protección de datos personales aplicable a la información de pacientes y uso de imágenes con consentimiento.
 
-## 12. Supuestos
+## 11. Supuestos
 
 - El cliente proporcionará el contenido (fotografías, textos, información de tratamientos y del equipo).
 - El número de WhatsApp y las cuentas de Instagram y Facebook ya existen y estarán disponibles para integrarse al sitio.
 - Esta primera versión del sitio es informativa/de presencia digital; no incluye agendamiento de citas en línea ni pagos.
 - El hosting y el dominio serán gestionados por el equipo de Inspira o su proveedor.
 
-## 13. Riesgos Identificados
+## 12. Riesgos Identificados
 
 | Riesgo | Probabilidad | Impacto | Mitigación |
 |---|---|---|---|
@@ -178,7 +189,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | Baja adopción del formulario de reviews del sitio | Media | Bajo | Priorizar y destacar las reviews existentes de Google Maps como canal principal de prueba social. |
 | Dependencia de servicios externos (WhatsApp, Google Maps) | Baja | Medio | Mantener visible un número telefónico y dirección como respaldo ante fallas de las integraciones. |
 
-## 14. Criterios de Éxito del Proyecto
+## 13. Criterios de Éxito del Proyecto
 
 - Incremento del tráfico al sitio web proveniente de Instagram y Facebook (NEC-02).
 - Aumento de contactos vía WhatsApp originados desde el sitio.
@@ -186,7 +197,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 - Sitio funcional y usable correctamente en dispositivos móviles y de escritorio.
 - Consolidación del dominio propio como canal principal de información, reduciendo la dependencia de enlaces externos en redes sociales.
 
-## 15. Glosario de Términos
+## 14. Glosario de Términos
 
 | Término | Definición |
 |---|---|
