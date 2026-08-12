@@ -8,7 +8,7 @@
 | Cliente / Área solicitante | Clínica dental |
 | Responsable del levantamiento | Yessica Santiago |
 | Fecha de levantamiento | 08 agosto 2026 |
-| Versión del documento | versión 1.0 |
+| Versión del documento | versión 1.1 |
 | Stakeholders | Equipo de Inspira |
 
 ## 2. Introducción
@@ -62,19 +62,19 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | EP-06 | La página web **debe** mostrar al **usuario** al equipo que trabaja dentro de la clínica. |
 | EP-07 | La página web **debe** mostrar al **usuario** fotografías de casos reales de sus tratamientos, el antes y el después del tratamiento. |
 | EP-08 | La página web **debe** permitir al **usuario** ver una clasificación de casos por tipo de tratamiento con su respectivo "antes y después". |
-| EP-09 | La página web **debe** mostrar al **usuario** las *reviews* de sus pacientes por medio de [Google Maps](https://maps.app.goo.gl/VGspmcsUAWbyBTPR9). |
-| EP-11 | La página web **debe** permitir al **usuario** conocer la trayectoria profesional, especialidad y cédula de cada odontólogo mediante un perfil individual. |
-| EP-12 | La página web **debe** mostrar al **usuario** accesos directos (iconos/enlaces) a las redes sociales de la clínica (Instagram, Facebook) para generar tráfico cruzado entre canales. |
-| EP-13 | La página web **debe** mostrar al **usuario** información de contacto general de la clínica (teléfono, correo electrónico y horario de atención). |
-| EP-14 | La página web **debe** mostrar al **usuario** la misión, visión y valores de la clínica. |
-| EP-15 | La página web **debe** mostrar al **usuario**, dentro de la sección de tratamientos, reels de Instagram con contenido educativo relacionado al cuidado del tratamiento y la higiene bucal. |
+| EP-09 | La página web **debe** mostrar al **usuario** las *reviews* de sus pacientes extraídas de [Google Maps](https://maps.app.goo.gl/VGspmcsUAWbyBTPR9) como única fuente. |
+| EP-10 | La página web **debe** permitir al **usuario** conocer la trayectoria profesional, especialidad y cédula de cada odontólogo mediante un perfil individual. |
+| EP-11 | La página web **debe** mostrar al **usuario** accesos directos (iconos/enlaces) a las redes sociales de la clínica (Instagram, Facebook) para generar tráfico cruzado entre canales. |
+| EP-12 | La página web **debe** mostrar al **usuario** información de contacto general de la clínica (teléfono, correo electrónico y horario de atención). |
+| EP-13 | La página web **debe** mostrar al **usuario** la misión, visión y valores de la clínica. |
+| EP-14 | La página web **debe** mostrar al **usuario**, dentro de la sección de tratamientos, reels de Instagram con contenido educativo relacionado al cuidado del tratamiento y la higiene bucal. |
 
 ## 5. Requerimientos No Funcionales
 
 | ID | Categoría | Descripción | Métrica / Umbral |
 |---|---|---|---|
 | RNF-01 | Rendimiento | El sitio debe cargar rápidamente incluso en conexiones móviles, ya que buena parte del tráfico proviene de redes sociales. | Tiempo de carga de la página de inicio ≤ 3 segundos en conexión 4G. |
-| RNF-02 | Seguridad | El sitio debe servirse bajo conexión cifrada y los formularios (reviews, contacto) deben estar protegidos contra spam y envíos automatizados. | Certificado SSL/HTTPS activo; formularios con validación y protección anti-spam (ej. captcha). |
+| RNF-02 | Seguridad | El sitio debe servirse bajo conexión cifrada y el formulario de contacto debe estar protegido contra spam y envíos automatizados. | Certificado SSL/HTTPS activo; formulario de contacto con validación y protección anti-spam (ej. captcha). |
 | RNF-03 | Disponibilidad | El sitio debe estar disponible de forma continua para no perder oportunidades de contacto de pacientes. | Disponibilidad (uptime) ≥ 99% mensual. |
 | RNF-04 | Usabilidad | El sitio debe ser fácil de navegar desde dispositivos móviles, dado que gran parte del tráfico llega desde Instagram y Facebook. | Diseño responsive (mobile-first); acceso a WhatsApp, ubicación y tratamientos en máximo 3 clics desde el inicio. |
 | RNF-05 | Escalabilidad | La estructura del sitio debe permitir agregar nuevos tratamientos, odontólogos y casos de "antes y después" sin rediseñar el sitio. | Nuevo contenido (tratamiento, odontólogo, caso) publicable sin intervención de desarrollo. |
@@ -86,7 +86,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | RN-01 | Evitar muchos banners al usuario | El sitio debe evitar el uso excesivo de banners o pop-ups que interrumpan la experiencia del usuario. |
 | RN-02 | Consentimiento para fotografías de pacientes | Toda fotografía de "antes y después" publicada debe contar con el consentimiento informado del paciente. |
 | RN-03 | Contacto único vía WhatsApp | El botón de WhatsApp debe dirigir siempre al número oficial de la clínica y estar visible en todas las páginas del sitio. |
-| RN-04 | Origen de las reviews | Las reviews mostradas en el sitio deben provenir únicamente de Google Maps como fuente verificada; no se editará su contenido. |
+| RN-04 | Origen de las reviews | Las reviews mostradas en el sitio deben provenir únicamente de Google Maps como fuente verificada; no se editará su contenido. El sitio **no** incluye un formulario propio para captar reseñas: quien quiera dejar una reseña será dirigido al perfil de Google Maps de la clínica. |
 
 ## 7. Casos de Uso / Historias de Usuario
 
@@ -120,17 +120,17 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 - [ ] Cada caso muestra claramente la imagen "antes" y la imagen "después".
 - [ ] Todas las fotografías publicadas cuentan con consentimiento informado del paciente (RN-02).
 
-### Historia de Usuario US-04 (EP-09, EP-10)
+### Historia de Usuario US-04 (EP-09)
 - **Como** posible paciente
-- **Quiero** ver las reseñas de otros pacientes y poder dejar la mía
-- **Para** generar confianza antes de agendar una cita y compartir mi propia experiencia
+- **Quiero** ver las reseñas que otros pacientes dejaron en Google Maps
+- **Para** generar confianza antes de agendar una cita
 
 **Criterios de aceptación:**
-- [ ] El sitio muestra las reviews existentes de la clínica en Google Maps.
-- [ ] Existe un formulario para que el usuario deje una nueva review.
-- [ ] El formulario valida los campos obligatorios antes de enviarse.
+- [ ] El sitio muestra las reviews existentes de la clínica extraídas de Google Maps.
+- [ ] Las reviews se muestran tal como aparecen en Google Maps, sin editar su contenido (RN-04).
+- [ ] Existe un enlace al perfil de Google Maps de la clínica para consultar todas las reseñas o dejar una nueva; el sitio no captura reseñas por su cuenta.
 
-### Historia de Usuario US-05 (EP-11)
+### Historia de Usuario US-05 (EP-10)
 - **Como** posible paciente
 - **Quiero** conocer la trayectoria profesional y especialidad de cada odontólogo
 - **Para** elegir con confianza al profesional que atenderá mi tratamiento
@@ -140,7 +140,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 - [ ] El perfil muestra especialidad, cédula profesional y trayectoria.
 - [ ] Es posible volver a la sección de equipo desde el perfil individual.
 
-### Historia de Usuario US-06 (EP-15)
+### Historia de Usuario US-06 (EP-14)
 - **Como** paciente o posible paciente
 - **Quiero** ver vídeos o reels de la clínica
 - **Para** tener conocimiento sobre los cuidados de los tratamientos que se realizan dentro de la clínica o higiene bucal. 
@@ -156,13 +156,13 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 |---|---|---|---|
 | WhatsApp (enlace directo / wa.me) | Comunicación | Botón que abre un chat de WhatsApp con el número oficial de la clínica para agendar citas (EP-02). | Equipo de Inspira |
 | Google Maps | Visualización y reseñas | Muestra la ubicación de la clínica (EP-04) y las reviews de pacientes (EP-09). | Desarrollador |
-| Instagram | Redes sociales | Enlace desde el sitio hacia el perfil de Instagram de la clínica (EP-12). | Equipo de Inspira |
-| Facebook | Redes sociales | Enlace desde el sitio hacia la página de Facebook de la clínica (EP-12). | Equipo de Inspira |
+| Instagram | Redes sociales | Enlace desde el sitio hacia el perfil de Instagram de la clínica (EP-11). | Equipo de Inspira |
+| Facebook | Redes sociales | Enlace desde el sitio hacia la página de Facebook de la clínica (EP-11). | Equipo de Inspira |
 
 ## 9. Datos e Información
 
-- **Fuentes de datos:** información y material proporcionados por la clínica (tratamientos, equipo, fotografías de casos), reseñas publicadas en Google Maps, datos ingresados por los usuarios en el formulario de reviews.
-- **Datos sensibles/personales involucrados:** fotografías de pacientes ("antes y después"), nombre y datos de contacto de quienes completan el formulario de reviews.
+- **Fuentes de datos:** información y material proporcionados por la clínica (tratamientos, equipo, fotografías de casos), reseñas publicadas en Google Maps (solo lectura, el sitio no las almacena ni las edita), datos ingresados por los usuarios en el formulario de contacto.
+- **Datos sensibles/personales involucrados:** fotografías de pacientes ("antes y después"), nombre y datos de contacto de quienes completan el formulario de contacto.
 - **Requisitos de privacidad/cumplimiento (ej. protección de datos):** consentimiento informado del paciente antes de publicar cualquier fotografía (RN-02); aviso de privacidad visible en el sitio; tratamiento de datos personales conforme a la normativa de protección de datos aplicable.
 
 ## 10. Restricciones
@@ -185,7 +185,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 |---|---|---|---|
 | Retraso en la entrega de contenido y fotografías por parte del cliente | Media | Alto | Definir una fecha límite de entrega de material y usar contenido genérico temporal si es necesario. |
 | Publicación de fotografías de pacientes sin consentimiento | Baja | Alto | Solicitar y archivar el consentimiento informado antes de publicar cualquier caso (RN-02). |
-| Baja adopción del formulario de reviews del sitio | Media | Bajo | Priorizar y destacar las reviews existentes de Google Maps como canal principal de prueba social. |
+| Volumen bajo o desactualizado de reseñas en Google Maps, única fuente de prueba social (RN-04) | Media | Medio | Invitar activamente a los pacientes en consulta a dejar su reseña en Google Maps y enlazar el perfil desde el sitio. |
 | Dependencia de servicios externos (WhatsApp, Google Maps) | Baja | Medio | Mantener visible un número telefónico y dirección como respaldo ante fallas de las integraciones. |
 
 ## 13. Criterios de Éxito del Proyecto
@@ -204,7 +204,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | RNF | Requerimiento No Funcional: condición de calidad que debe cumplir el sistema (rendimiento, seguridad, usabilidad, etc.). |
 | RN | Regla de Negocio: condición o restricción impuesta por el negocio que el sistema debe respetar. |
 | Antes y después | Par de fotografías que muestran el estado de un paciente previo y posterior a un tratamiento dental. |
-| Lead | Contacto potencial (paciente) generado a través de un canal digital, por ejemplo vía WhatsApp o el formulario de reviews. |
+| Lead | Contacto potencial (paciente) generado a través de un canal digital, por ejemplo vía WhatsApp o el formulario de contacto. |
 | CTA (Call to Action) | Elemento del sitio (botón o enlace) que invita al usuario a realizar una acción, como agendar por WhatsApp. |
 | Responsive | Diseño que se adapta correctamente a distintos tamaños de pantalla (móvil, tablet, escritorio). |
 

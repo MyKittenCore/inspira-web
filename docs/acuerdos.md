@@ -7,14 +7,14 @@
 | Cliente | Inspira Estudio Dental |
 | Prestador de servicios | Yessica Santiago (desarrollo web) |
 
-Este documento complementa [plantilla_requerimientos_software.md](plantilla_requerimientos_software.md) (alcance del proyecto) y [cotizacion.md](cotizacion.md) (montos estimados). Define derechos, obligaciones, formas de pago y el servicio de mantenimiento mensual posterior a la entrega.
+Este documento complementa [requerimientos_software.md](requerimientos_software.md) (alcance del proyecto) y [cotizacion.md](cotizacion.md) (montos estimados). Define derechos, obligaciones, formas de pago y el servicio de mantenimiento mensual posterior a la entrega.
 
 > **Nota:** este es un documento de referencia para acordar condiciones con el cliente; no sustituye un contrato firmado. Se recomienda formalizarlo por escrito antes de iniciar el proyecto.
 
 ## 2. Derechos y obligaciones del cliente
 
 **Derechos:**
-- Recibir el sitio web funcional conforme al alcance definido en el documento de requerimientos (EP-01 a EP-15).
+- Recibir el sitio web funcional conforme al alcance definido en el documento de requerimientos (EP-01 a EP-14).
 - Recibir los accesos del proyecto (hosting, dominio, panel de administración si aplica) una vez liquidado el pago total.
 - Solicitar ajustes durante el desarrollo dentro del alcance acordado, sin costo adicional.
 - Recibir soporte de corrección de errores (bugs) sin costo durante los 30 días posteriores a la entrega final (garantía).
@@ -42,7 +42,7 @@ Este documento complementa [plantilla_requerimientos_software.md](plantilla_requ
 
 ## 4. Forma de pago y planes
 
-El monto total del proyecto se define en [cotizacion.md](cotizacion.md) (estimado en $33,600 – $58,800 MXN según alcance final). El cliente puede elegir entre los siguientes planes:
+El monto total del proyecto se define en [cotizacion.md](cotizacion.md) (estimado en $42,400 – $74,200 MXN según alcance final). El cliente puede elegir entre los siguientes planes:
 
 | Plan | Estructura | Detalle |
 |---|---|---|
