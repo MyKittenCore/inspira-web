@@ -63,7 +63,6 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | EP-07 | La página web **debe** mostrar al **usuario** fotografías de casos reales de sus tratamientos, el antes y el después del tratamiento. |
 | EP-08 | La página web **debe** permitir al **usuario** ver una clasificación de casos por tipo de tratamiento con su respectivo "antes y después". |
 | EP-09 | La página web **debe** mostrar al **usuario** las *reviews* de sus pacientes por medio de [Google Maps](https://maps.app.goo.gl/VGspmcsUAWbyBTPR9). |
-| EP-10 | La página web **debe** permitir al **usuario** llenar un formulario para dejar una review. |
 | EP-11 | La página web **debe** permitir al **usuario** conocer la trayectoria profesional, especialidad y cédula de cada odontólogo mediante un perfil individual. |
 | EP-12 | La página web **debe** mostrar al **usuario** accesos directos (iconos/enlaces) a las redes sociales de la clínica (Instagram, Facebook) para generar tráfico cruzado entre canales. |
 | EP-13 | La página web **debe** mostrar al **usuario** información de contacto general de la clínica (teléfono, correo electrónico y horario de atención). |
@@ -178,7 +177,7 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 - El cliente proporcionará el contenido (fotografías, textos, información de tratamientos y del equipo).
 - El número de WhatsApp y las cuentas de Instagram y Facebook ya existen y estarán disponibles para integrarse al sitio.
 - Esta primera versión del sitio es informativa/de presencia digital; no incluye agendamiento de citas en línea ni pagos.
-- El hosting y el dominio serán gestionados por el equipo de Inspira o su proveedor.
+- El hosting y el dominio serán gestionados por el equipo de desarrollo. 
 
 ## 12. Riesgos Identificados
 
