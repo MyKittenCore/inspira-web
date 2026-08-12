@@ -1,0 +1,1138 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspira Estudio Dental — Calendario del proyecto</title>
+
+<style>
+  :root {
+    --brand:      #2736AD;
+    --brand-soft: #6B78D4;
+    --sky:        #83D9F8;
+    --sky-deep:   #2E9FCB;
+    --gold:       #C9871F;
+
+    --bar-bg:      #6B78D4;
+    --bar-fg:      #FFFFFF;
+    --bar-crit-bg: #2736AD;
+    --bar-crit-fg: #FFFFFF;
+
+    --ink:        #10163A;
+    --ink-2:      #454C74;
+    --ink-3:      #767CA0;
+    --ground:     #FBFCFE;
+    --surface:    #FFFFFF;
+    --rule:       #DDE2F0;
+    --rule-soft:  #EDF0F8;
+    --band:       #F3F5FC;
+
+    --font-display: "Century Gothic", "Questrial", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-data: ui-monospace, "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+
+    --label-w: 15.5rem;
+    --row-h: 2.25rem;
+    --radius: 3px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --brand:      #7C8AEE;
+      --brand-soft: #4A55A0;
+      --sky:        #83D9F8;
+      --sky-deep:   #5FC3E8;
+      --gold:       #E5AC4E;
+
+      --bar-bg:      #49539B;
+      --bar-fg:      #E9ECFC;
+      --bar-crit-bg: #7C8AEE;
+      --bar-crit-fg: #0C1024;
+
+      --ink:        #EEF1FB;
+      --ink-2:      #A9B0D2;
+      --ink-3:      #7C83A8;
+      --ground:     #0C1024;
+      --surface:    #141935;
+      --rule:       #2A3157;
+      --rule-soft:  #1E2444;
+      --band:       #1A2042;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --brand:      #7C8AEE;
+    --brand-soft: #4A55A0;
+    --sky:        #83D9F8;
+    --sky-deep:   #5FC3E8;
+    --gold:       #E5AC4E;
+
+    --bar-bg:      #49539B;
+    --bar-fg:      #E9ECFC;
+    --bar-crit-bg: #7C8AEE;
+    --bar-crit-fg: #0C1024;
+
+    --ink:        #EEF1FB;
+    --ink-2:      #A9B0D2;
+    --ink-3:      #7C83A8;
+    --ground:     #0C1024;
+    --surface:    #141935;
+    --rule:       #2A3157;
+    --rule-soft:  #1E2444;
+    --band:       #1A2042;
+  }
+
+  :root[data-theme="light"] {
+    --brand:      #2736AD;
+    --brand-soft: #6B78D4;
+    --sky:        #83D9F8;
+    --sky-deep:   #2E9FCB;
+    --gold:       #C9871F;
+
+    --bar-bg:      #6B78D4;
+    --bar-fg:      #FFFFFF;
+    --bar-crit-bg: #2736AD;
+    --bar-crit-fg: #FFFFFF;
+
+    --ink:        #10163A;
+    --ink-2:      #454C74;
+    --ink-3:      #767CA0;
+    --ground:     #FBFCFE;
+    --surface:    #FFFFFF;
+    --rule:       #DDE2F0;
+    --rule-soft:  #EDF0F8;
+    --band:       #F3F5FC;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  /* ---------- Encabezado ---------- */
+
+  .masthead { display: flex; flex-direction: column; gap: 1.5rem; }
+
+  .eyebrow {
+    font-family: var(--font-data);
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin: 0;
+  }
+
+  .masthead h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4.5vw, 2.9rem);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    font-weight: 700;
+    text-wrap: balance;
+    margin: 0.35rem 0 0;
+  }
+
+  .masthead h1 .accent { color: var(--brand); }
+
+  .lede {
+    max-width: 46rem;
+    color: var(--ink-2);
+    margin: 0;
+  }
+
+  /* 6 cifras: solo divisores de 6 como número de columnas, para no dejar huecos. */
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .figure { background: var(--surface); padding: 0.9rem 1.1rem; }
+
+  .figure dt {
+    font-family: var(--font-data);
+    font-size: 0.66rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .figure dd {
+    margin: 0.3rem 0 0;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  .figure dd small {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--ink-3);
+  }
+
+  /* ---------- Estructura de sección ---------- */
+
+  .section { display: flex; flex-direction: column; gap: 1rem; }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0.5rem;
+  }
+
+  .section-head h2 {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    margin: 0;
+  }
+
+  .section-note { font-size: 0.85rem; color: var(--ink-3); margin: 0; }
+
+  /* ---------- Gantt ---------- */
+
+  .chart-frame {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .chart { min-width: 60rem; }
+
+  .gr {
+    display: grid;
+    grid-template-columns: var(--label-w) 1fr;
+    align-items: stretch;
+  }
+
+  .gr-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--surface);
+    border-right: 1px solid var(--rule);
+    padding: 0.4rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    min-height: var(--row-h);
+  }
+
+  .gr-track {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(3.9rem, 1fr));
+    align-items: center;
+    min-height: var(--row-h);
+    background-image: linear-gradient(to right, var(--rule-soft) 1px, transparent 1px);
+    background-size: calc(100% / 12) 100%;
+  }
+
+  /* Cabecera: meses */
+  .gr-months { border-bottom: 1px solid var(--rule-soft); }
+  .gr-months .gr-label { background: var(--band); }
+  .gr-months .gr-track { background-image: none; }
+
+  .month {
+    font-family: var(--font-data);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: var(--band);
+    padding: 0.35rem 0.6rem;
+    border-left: 1px solid var(--rule);
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Cabecera: semanas */
+  .gr-weeks { border-bottom: 1px solid var(--rule); }
+  .gr-weeks .gr-track { background-image: none; }
+
+  .wk {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.05rem;
+    padding: 0.35rem 0.2rem;
+    border-left: 1px solid var(--rule-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .wk b {
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .wk span {
+    font-family: var(--font-data);
+    font-size: 0.6rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  /* Carril de hitos */
+  .gr-milestones { border-bottom: 1px solid var(--rule); background: var(--band); }
+  .gr-milestones .gr-label { background: var(--band); }
+  .gr-milestones .gr-track { min-height: 3.1rem; align-items: center; }
+
+  .ms {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1rem;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  /* H0 marca el arranque: se ancla al borde izquierdo sin salirse del carril. */
+  .ms.at-start { justify-self: start; }
+  /* Los demás hitos caen al cierre de su semana, centrados sobre la línea divisoria. */
+  .ms.at-end   { justify-self: end; transform: translateX(50%); }
+
+  .ms-mark {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .ms-pay .ms-mark {
+    border-radius: 1px;
+    transform: rotate(45deg);
+    background: var(--gold);
+  }
+
+  .ms-client .ms-mark {
+    background: var(--sky);
+    border: 2px solid var(--sky-deep);
+    box-sizing: border-box;
+  }
+
+  .ms-review .ms-mark {
+    background: var(--surface);
+    border: 2px solid var(--brand);
+    box-sizing: border-box;
+  }
+
+  .ms-tag {
+    font-family: var(--font-display);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-2);
+    text-align: center;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  .ms-pct {
+    font-family: var(--font-data);
+    font-size: 0.56rem;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .ms-pay .ms-tag { color: var(--gold); }
+
+  /* Agrupadores */
+  .gr-group .gr-label,
+  .gr-group .gr-track {
+    background: var(--band);
+    min-height: 1.7rem;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .gr-group .gr-track { background-image: none; }
+
+  .group-name {
+    font-family: var(--font-data);
+    font-size: 0.63rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    font-weight: 700;
+  }
+
+  /* Filas de fase */
+  .gr-task { border-bottom: 1px solid var(--rule-soft); }
+  .gr-task:hover .gr-label,
+  .gr-task:hover .gr-track { background-color: var(--rule-soft); }
+
+  .task-name {
+    font-size: 0.83rem;
+    line-height: 1.3;
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    min-width: 0;
+  }
+
+  .task-num {
+    font-family: var(--font-data);
+    font-size: 0.68rem;
+    color: var(--ink-3);
+    flex: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .task-hours {
+    font-family: var(--font-data);
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+  }
+
+  .bar {
+    grid-row: 1;
+    height: 1.35rem;
+    border-radius: var(--radius);
+    background: var(--bar-bg);
+    color: var(--bar-fg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-data);
+    font-size: 0.66rem;
+    font-variant-numeric: tabular-nums;
+    margin: 0 2px;
+    padding: 0 0.3rem;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .bar-crit {
+    background: var(--bar-crit-bg);
+    color: var(--bar-crit-fg);
+    box-shadow: inset 3px 0 0 var(--gold);
+    font-weight: 700;
+  }
+
+  .bar-span {
+    height: 0.85rem;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--sky) 0 5px,
+      transparent 5px 10px
+    );
+    border: 1px solid var(--sky-deep);
+    color: var(--ink-2);
+    font-size: 0.62rem;
+  }
+
+  /* El rayado vuelve ilegible el texto encima, así que va sobre su propio fondo. */
+  .bar-span-text {
+    background: var(--surface);
+    padding: 0 0.4rem;
+    border-radius: 2px;
+    line-height: 1.5;
+  }
+
+  /* Filtro de ruta crítica */
+  .gr-task { transition: opacity 0.18s ease; }
+
+  body.crit-only .gr-task:not(.is-crit) { opacity: 0.22; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .gr-task { transition: none; }
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-data);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    background: var(--surface);
+  }
+
+  .toggle:hover { border-color: var(--brand); color: var(--brand); }
+  .toggle:focus-within { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .toggle input { accent-color: var(--brand); margin: 0; }
+
+  /* Selector de tema propio: el archivo se abre suelto, sin el conmutador del visor. */
+  .masthead-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .theme-btn {
+    font-family: var(--font-data);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 0.35rem 0.85rem;
+    cursor: pointer;
+    flex: none;
+  }
+
+  .theme-btn:hover { border-color: var(--brand); color: var(--brand); }
+  .theme-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+  /* ---------- Leyenda ---------- */
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.6rem;
+    padding: 0.9rem 1.1rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-size: 0.79rem;
+    color: var(--ink-2);
+  }
+
+  .legend-item { display: flex; align-items: center; gap: 0.5rem; }
+
+  .swatch { width: 1.6rem; height: 0.75rem; border-radius: 2px; flex: none; }
+  .swatch-crit { background: var(--bar-crit-bg); box-shadow: inset 3px 0 0 var(--gold); }
+  .swatch-norm { background: var(--bar-bg); }
+  .swatch-span {
+    background: repeating-linear-gradient(-45deg, var(--sky) 0 5px, transparent 5px 10px);
+    border: 1px solid var(--sky-deep);
+    box-sizing: border-box;
+  }
+  .swatch-dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+  .swatch-pay { width: 0.65rem; height: 0.65rem; background: var(--gold); transform: rotate(45deg); border-radius: 1px; }
+  .swatch-client { background: var(--sky); border: 2px solid var(--sky-deep); box-sizing: border-box; }
+  .swatch-review { background: var(--surface); border: 2px solid var(--brand); box-sizing: border-box; }
+
+  /* ---------- Tablas ---------- */
+
+  .table-frame {
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    background: var(--surface);
+  }
+
+  table { border-collapse: collapse; width: 100%; min-width: 40rem; font-size: 0.84rem; }
+
+  thead th {
+    text-align: left;
+    font-family: var(--font-data);
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    font-weight: 700;
+    padding: 0.65rem 0.9rem;
+    background: var(--band);
+    border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--rule-soft);
+    vertical-align: top;
+    color: var(--ink-2);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--rule-soft); }
+
+  td.num, th.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td.key { color: var(--ink); font-weight: 600; }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--font-data);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .pill-pay { background: var(--gold); color: #fff; font-weight: 700; }
+  .pill-client { background: var(--sky); color: #0C1024; }
+  .pill-review { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
+  :root[data-theme="dark"] .pill-pay { color: #0C1024; }
+  @media (prefers-color-scheme: dark) { .pill-pay { color: #0C1024; } }
+
+  /* ---------- Riesgos ---------- */
+
+  .risks { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+
+  .risk { background: var(--surface); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; }
+
+  .risk h3 {
+    font-family: var(--font-body);
+    font-size: 0.87rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .risk p { margin: 0; font-size: 0.81rem; color: var(--ink-2); }
+
+  .risk-when {
+    font-family: var(--font-data);
+    font-size: 0.63rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  /* ---------- Pie ---------- */
+
+  .colophon {
+    border-top: 1px solid var(--rule);
+    padding-top: 1.25rem;
+    font-size: 0.78rem;
+    color: var(--ink-3);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .colophon strong { color: var(--ink-2); }
+
+  @media (max-width: 62rem) {
+    .figures { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  @media (max-width: 46rem) {
+    :root { --label-w: 12rem; }
+    .page { padding: 1.75rem 1rem 3rem; gap: 2rem; }
+    .figures { grid-template-columns: repeat(2, 1fr); }
+    .figure dd { font-size: 1.15rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <div>
+      <div class="masthead-top">
+        <p class="eyebrow">Inspira Estudio Dental · Calendario del proyecto</p>
+        <button type="button" class="theme-btn" id="themeBtn">Tema: automático</button>
+      </div>
+      <h1>Sitio web <span class="accent">Inspira</span>:<br>plan de trabajo a 12 semanas</h1>
+    </div>
+    <p class="lede">
+      Escenario de referencia con dedicación de ~20 h por semana, según la cotización v2.1 y el
+      documento de requerimientos v1.1. Las fechas son relativas a la semana&nbsp;1: si el arranque
+      se mueve, todo el calendario se recorre en bloque.
+    </p>
+
+    <dl class="figures">
+      <div class="figure">
+        <dt>Esfuerzo</dt>
+        <dd>212 h<small>13 fases</small></dd>
+      </div>
+      <div class="figure">
+        <dt>Duración</dt>
+        <dd>12 sem<small>~20 h por semana</small></dd>
+      </div>
+      <div class="figure">
+        <dt>Arranque</dt>
+        <dd>24 ago<small>lunes, 2026</small></dd>
+      </div>
+      <div class="figure">
+        <dt>Entrega</dt>
+        <dd>13 nov<small>viernes, 2026</small></dd>
+      </div>
+      <div class="figure">
+        <dt>Garantía</dt>
+        <dd>13 dic<small>30 días posteriores</small></dd>
+      </div>
+      <div class="figure">
+        <dt>Inversión</dt>
+        <dd>$42.4k<small>a $74.2k MXN</small></dd>
+      </div>
+    </dl>
+  </header>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Diagrama de Gantt</h2>
+      <label class="toggle">
+        <input type="checkbox" id="critToggle">
+        Resaltar solo la ruta crítica
+      </label>
+    </div>
+
+    <div class="chart-frame">
+      <div class="chart">
+
+        <div class="gr gr-months">
+          <div class="gr-label"><span class="group-name">2026</span></div>
+          <div class="gr-track" style="grid-template-columns: 2fr 4fr 4fr 2fr;">
+            <div class="month">Agosto</div>
+            <div class="month">Septiembre</div>
+            <div class="month">Octubre</div>
+            <div class="month">Noviembre</div>
+          </div>
+        </div>
+
+        <div class="gr gr-weeks">
+          <div class="gr-label"><span class="group-name">Fase</span></div>
+          <div class="gr-track">
+            <div class="wk"><b>S1</b><span>24–28 ago</span></div>
+            <div class="wk"><b>S2</b><span>31–04 sep</span></div>
+            <div class="wk"><b>S3</b><span>07–11 sep</span></div>
+            <div class="wk"><b>S4</b><span>14–18 sep</span></div>
+            <div class="wk"><b>S5</b><span>21–25 sep</span></div>
+            <div class="wk"><b>S6</b><span>28–02 oct</span></div>
+            <div class="wk"><b>S7</b><span>05–09 oct</span></div>
+            <div class="wk"><b>S8</b><span>12–16 oct</span></div>
+            <div class="wk"><b>S9</b><span>19–23 oct</span></div>
+            <div class="wk"><b>S10</b><span>26–30 oct</span></div>
+            <div class="wk"><b>S11</b><span>02–06 nov</span></div>
+            <div class="wk"><b>S12</b><span>09–13 nov</span></div>
+          </div>
+        </div>
+
+        <div class="gr gr-milestones">
+          <div class="gr-label"><span class="group-name">Hitos</span></div>
+          <div class="gr-track">
+            <div class="ms ms-pay at-start" style="grid-column: 1;" title="H0 · Kickoff · 24 ago 2026 · anticipo del 40%">
+              <span class="ms-mark"></span>
+              <span class="ms-tag">H0</span>
+              <span class="ms-pct">40%</span>
+            </div>
+            <div class="ms ms-client at-end" style="grid-column: 2;" title="H1 · Entrega de contenido por el cliente · 04 sep 2026">
+              <span class="ms-mark"></span>
+              <span class="ms-tag">H1</span>
+            </div>
+            <div class="ms ms-pay at-end" style="grid-column: 3;" title="H2 · Aprobación del diseño · 11 sep 2026 · pago del 30%">
+              <span class="ms-mark"></span>
+              <span class="ms-tag">H2</span>
+              <span class="ms-pct">30%</span>
+            </div>
+            <div class="ms ms-review at-end" style="grid-column: 8;" title="H3 · Demo de avance · 16 oct 2026">
+              <span class="ms-mark"></span>
+              <span class="ms-tag">H3</span>
+            </div>
+            <div class="ms ms-review at-end" style="grid-column: 11;" title="H4 · Sitio en staging · 06 nov 2026">
+              <span class="ms-mark"></span>
+              <span class="ms-tag">H4</span>
+            </div>
+            <div class="ms ms-pay at-end" style="grid-column: 12;" title="H5 · Entrega final · 13 nov 2026 · pago del 30%">
+              <span class="ms-mark"></span>
+              <span class="ms-tag">H5</span>
+              <span class="ms-pct">30%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="gr gr-group">
+          <div class="gr-label"><span class="group-name">Definición</span></div>
+          <div class="gr-track"></div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">01</span> Descubrimiento y arquitectura de información</span>
+            <span class="task-hours">10 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar" style="grid-column: 1 / span 1;" title="Fase 1 · Semana 1 · 24–28 ago · 10 h">10 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task is-crit">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">02</span> Diseño UI/UX en Figma</span>
+            <span class="task-hours">30 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar bar-crit" style="grid-column: 1 / span 3;" title="Fase 2 · Semanas 1–3 · 24 ago – 11 sep · 30 h · ruta crítica">30 h · ruta crítica</div>
+          </div>
+        </div>
+
+        <div class="gr gr-group">
+          <div class="gr-label"><span class="group-name">Construcción</span></div>
+          <div class="gr-track"></div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">03</span> Setup técnico y gestor de contenido</span>
+            <span class="task-hours">25 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar" style="grid-column: 3 / span 3;" title="Fase 3 · Semanas 3–5 · 07–25 sep · 25 h">25 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task is-crit">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">04</span> Frontend — páginas base</span>
+            <span class="task-hours">50 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar bar-crit" style="grid-column: 4 / span 5;" title="Fase 4 · Semanas 4–8 · 14 sep – 16 oct · 50 h · ruta crítica">50 h · ruta crítica</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">05</span> Perfiles de odontólogos</span>
+            <span class="task-hours">12 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar" style="grid-column: 7 / span 2;" title="Fase 5 · Semanas 7–8 · 05–16 oct · 12 h">12 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">06</span> Galería y casos antes/después</span>
+            <span class="task-hours">15 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar" style="grid-column: 8 / span 2;" title="Fase 6 · Semanas 8–9 · 12–23 oct · 15 h">15 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">07</span> Integraciones externas</span>
+            <span class="task-hours">12 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar" style="grid-column: 9 / span 2;" title="Fase 7 · Semanas 9–10 · 19–30 oct · 12 h · WhatsApp, Google Maps, Instagram">12 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">08</span> Formulario de contacto y anti-spam</span>
+            <span class="task-hours">6 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar" style="grid-column: 10 / span 1;" title="Fase 8 · Semana 10 · 26–30 oct · 6 h">6 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">09</span> Páginas legales y aviso de privacidad</span>
+            <span class="task-hours">4 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar" style="grid-column: 10 / span 1;" title="Fase 9 · Semana 10 · 26–30 oct · 4 h">4 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-group">
+          <div class="gr-label"><span class="group-name">Cierre</span></div>
+          <div class="gr-track"></div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">10</span> Optimización de rendimiento</span>
+            <span class="task-hours">8 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar" style="grid-column: 11 / span 1;" title="Fase 10 · Semana 11 · 02–06 nov · 8 h · carga ≤ 3 s en 4G">8 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task is-crit">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">11</span> QA y pruebas</span>
+            <span class="task-hours">16 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar bar-crit" style="grid-column: 11 / span 2;" title="Fase 11 · Semanas 11–12 · 02–13 nov · 16 h · ruta crítica">16 h · crítica</div>
+          </div>
+        </div>
+
+        <div class="gr gr-task is-crit">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">12</span> Despliegue y analítica</span>
+            <span class="task-hours">8 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar bar-crit" style="grid-column: 12 / span 1;" title="Fase 12 · Semana 12 · 09–13 nov · 8 h · ruta crítica">8 h</div>
+          </div>
+        </div>
+
+        <div class="gr gr-group">
+          <div class="gr-label"><span class="group-name">Transversal</span></div>
+          <div class="gr-track"></div>
+        </div>
+
+        <div class="gr gr-task">
+          <div class="gr-label">
+            <span class="task-name"><span class="task-num">13</span> Gestión de proyecto</span>
+            <span class="task-hours">16 h</span>
+          </div>
+          <div class="gr-track">
+            <div class="bar bar-span" style="grid-column: 1 / span 12;" title="Fase 13 · Semanas 1–12 · 24 ago – 13 nov · 16 h repartidas en todo el proyecto"><span class="bar-span-text">16 h repartidas a lo largo de las 12 semanas</span></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="legend">
+      <span class="legend-item"><span class="swatch swatch-crit"></span> Fase en ruta crítica</span>
+      <span class="legend-item"><span class="swatch swatch-norm"></span> Fase con holgura</span>
+      <span class="legend-item"><span class="swatch swatch-span"></span> Trabajo transversal</span>
+      <span class="legend-item"><span class="swatch swatch-dot swatch-pay"></span> Hito con pago</span>
+      <span class="legend-item"><span class="swatch swatch-dot swatch-client"></span> Entrega a cargo del cliente</span>
+      <span class="legend-item"><span class="swatch swatch-dot swatch-review"></span> Revisión / demo</span>
+    </div>
+
+    <p class="section-note">
+      La ruta crítica es <strong>Diseño → Frontend → QA → Despliegue</strong>. Un retraso en cualquiera
+      de esas cuatro fases desplaza la entrega final día por día; las demás absorben retrasos sin
+      mover la fecha de cierre.
+    </p>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Hitos y calendario de pagos</h2>
+      <p class="section-note">Porcentajes según el Plan C (3 pagos) de los acuerdos de servicio</p>
+    </div>
+
+    <div class="table-frame">
+      <table>
+        <thead>
+          <tr>
+            <th>Hito</th>
+            <th class="num">Fecha</th>
+            <th>Tipo</th>
+            <th>Entregable o condición</th>
+            <th class="num">Pago</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="key">H0 — Kickoff</td>
+            <td class="num">24 ago 2026</td>
+            <td><span class="pill pill-pay">Pago</span></td>
+            <td>Anticipo recibido; arranca el proyecto</td>
+            <td class="num">40%</td>
+          </tr>
+          <tr>
+            <td class="key">H1 — Entrega de contenido</td>
+            <td class="num">04 sep 2026</td>
+            <td><span class="pill pill-client">Cliente</span></td>
+            <td>Textos, fotografías y consentimientos informados de los casos</td>
+            <td class="num">—</td>
+          </tr>
+          <tr>
+            <td class="key">H2 — Aprobación de diseño</td>
+            <td class="num">11 sep 2026</td>
+            <td><span class="pill pill-pay">Pago</span></td>
+            <td>Diseño UI/UX aprobado en Figma</td>
+            <td class="num">30%</td>
+          </tr>
+          <tr>
+            <td class="key">H3 — Demo de avance</td>
+            <td class="num">16 oct 2026</td>
+            <td><span class="pill pill-review">Revisión</span></td>
+            <td>Páginas base navegables y perfiles de odontólogos</td>
+            <td class="num">—</td>
+          </tr>
+          <tr>
+            <td class="key">H4 — Staging</td>
+            <td class="num">06 nov 2026</td>
+            <td><span class="pill pill-review">Revisión</span></td>
+            <td>Sitio completo en entorno de pruebas para revisión final</td>
+            <td class="num">—</td>
+          </tr>
+          <tr>
+            <td class="key">H5 — Entrega final</td>
+            <td class="num">13 nov 2026</td>
+            <td><span class="pill pill-pay">Pago</span></td>
+            <td>Sitio publicado, accesos entregados, inicia la garantía</td>
+            <td class="num">30%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Escenarios de duración</h2>
+      <p class="section-note">Mismo esfuerzo de 212 h, distinta dedicación semanal</p>
+    </div>
+
+    <div class="table-frame">
+      <table>
+        <thead>
+          <tr>
+            <th>Dedicación</th>
+            <th class="num">Duración</th>
+            <th class="num">Entrega estimada</th>
+            <th>Consideración</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="key">10 h / semana</td>
+            <td class="num">~22 semanas</td>
+            <td class="num">Ene 2027</td>
+            <td>Requiere un plan de pagos extendido</td>
+          </tr>
+          <tr>
+            <td class="key">20 h / semana</td>
+            <td class="num">12 semanas</td>
+            <td class="num">13 nov 2026</td>
+            <td>Escenario recomendado; ~13% de holgura sobre las 212 h</td>
+          </tr>
+          <tr>
+            <td class="key">30 h / semana</td>
+            <td class="num">~8 semanas</td>
+            <td class="num">Oct 2026</td>
+            <td>Exige que el contenido llegue completo en la semana 1</td>
+          </tr>
+          <tr>
+            <td class="key">40 h / semana</td>
+            <td class="num">~6 semanas</td>
+            <td class="num">Oct 2026</td>
+            <td>Tiempo completo, sin margen ante retrasos de contenido</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Qué puede mover la fecha de entrega</h2>
+      <p class="section-note">Los cuatro bloqueos con mayor probabilidad de desplazar el cierre</p>
+    </div>
+
+    <div class="risks">
+      <div class="risk">
+        <span class="risk-when">Antes del 04 sep</span>
+        <h3>Contenido y fotografías del cliente</h3>
+        <p>Sin textos ni material fotográfico se frenan las fases 4, 5 y 6. Mitigación: contenido genérico temporal para no bloquear el desarrollo.</p>
+      </div>
+      <div class="risk">
+        <span class="risk-when">Antes del 11 sep</span>
+        <h3>Aprobación del diseño</h3>
+        <p>La revisión tiene una ventana de 5 días hábiles. Pasado ese plazo se desplaza toda la construcción, que arranca sobre el diseño aprobado.</p>
+      </div>
+      <div class="risk">
+        <span class="risk-when">Antes del 12 oct</span>
+        <h3>Consentimientos informados</h3>
+        <p>Cada caso de antes y después necesita consentimiento firmado. Si falta alguno, el sitio se publica sin ese caso y se agrega después desde el gestor de contenido.</p>
+      </div>
+      <div class="risk">
+        <span class="risk-when">Antes del 26 oct</span>
+        <h3>Dominio, hosting y accesos</h3>
+        <p>El dominio debe estar contratado con margen para la propagación DNS, y los accesos a Google Business Profile y WhatsApp disponibles desde la semana 1.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <p><strong>Fuentes:</strong> cotización v2.1 (sección 7) y levantamiento de requerimientos v1.1 — Inspira Estudio Dental.</p>
+    <p>Calendario de referencia, no contractual. La fecha de arranque del 24 de agosto de 2026 es un ejemplo: el calendario real se confirma con el cliente al recibir el anticipo.</p>
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var toggle = document.getElementById('critToggle');
+    if (toggle) {
+      toggle.addEventListener('change', function () {
+        document.body.classList.toggle('crit-only', toggle.checked);
+      });
+    }
+
+    var btn = document.getElementById('themeBtn');
+    if (!btn) return;
+
+    var modes = ['auto', 'light', 'dark'];
+    var etiquetas = { auto: 'Tema: automático', light: 'Tema: claro', dark: 'Tema: oscuro' };
+    var actual = 'auto';
+
+    try {
+      var guardado = localStorage.getItem('inspira-gantt-tema');
+      if (modes.indexOf(guardado) !== -1) actual = guardado;
+    } catch (e) { /* almacenamiento no disponible: se queda en automático */ }
+
+    function aplicar(modo) {
+      actual = modo;
+      if (modo === 'auto') {
+        document.documentElement.removeAttribute('data-theme');
+      } else {
+        document.documentElement.setAttribute('data-theme', modo);
+      }
+      btn.textContent = etiquetas[modo];
+      try { localStorage.setItem('inspira-gantt-tema', modo); } catch (e) { /* sin persistencia */ }
+    }
+
+    aplicar(actual);
+
+    btn.addEventListener('click', function () {
+      aplicar(modes[(modes.indexOf(actual) + 1) % modes.length]);
+    });
+  })();
+</script>
+
+</body>
+</html>
