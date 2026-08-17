@@ -209,3 +209,14 @@ Nuestra propuesta incluye la personalización del sitio mediante iconografía pr
 | Responsive | Diseño que se adapta correctamente a distintos tamaños de pantalla (móvil, tablet, escritorio). |
 
 ---
+
+
+Nota 17-08-26: 
+- Quitar la sección de "Agregar reseña"
+- Agregar explicación de 
+  - ¿En qué consiste el tratamiento?
+  - Un vídeo formal en donde se explique el proceso del tratamiento.
+  - Botón para agendar cita por medio de WhatsApp después de terminar de ver el vídeo y/o lectura de dicho del tratamiento. 
+
+![alt text](image.png)
+- Cuestionario para saber que tipo de tratamiento necesita el posible paciente. 
