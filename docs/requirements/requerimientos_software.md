@@ -10,6 +10,7 @@
 | Fecha de levantamiento | 08 agosto 2026 |
 | Versión del documento | versión 1.5 |
 | Stakeholders | Equipo de Inspira |
+| URL Figma | [Mobile](https://www.figma.com/design/r2DFnJliX10qMd4b2mLmjb/Inspira-Estudio-Dental-%E2%80%94-Propuesta-Web?node-id=30-910&t=I2eb0k0KY5zLe7VD-1), [Desktop](https://www.figma.com/design/r2DFnJliX10qMd4b2mLmjb/Inspira-Estudio-Dental-%E2%80%94-Propuesta-Web?node-id=2-29&t=I2eb0k0KY5zLe7VD-1)|
 
 ## 2. Introducción
 
