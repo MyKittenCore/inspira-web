@@ -1,0 +1,108 @@
+---
+// Indicador de los carruseles deslizables de mobile (pasos, equipo, instalaciones).
+// Se enlaza con el `.scroller` hermano dentro del mismo [data-carousel].
+import Icon from './Icon.astro';
+
+interface Props {
+  count: number;
+  hint: string;
+  tone?: 'blue' | 'light';
+  arrow?: boolean;
+}
+
+const { count, hint, tone = 'blue', arrow = false } = Astro.props;
+---
+
+<div class:list={['dots-row', `dots-row--${tone}`]}>
+  <div class="dots" data-carousel-dots aria-hidden="true">
+    {Array.from({ length: count }, (_, i) => <span class:list={['dot', { 'is-active': i === 0 }]} />)}
+  </div>
+  <p class="hint">
+    {hint}
+    {arrow && <Icon name="flecha" size={14} />}
+  </p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) {
+    const track = root.querySelector<HTMLElement>('.scroller');
+    const dots = root.querySelectorAll<HTMLElement>('[data-carousel-dots] .dot');
+    if (!track || !dots.length) continue;
+
+    const items = Array.from(track.children) as HTMLElement[];
+    const update = () => {
+      const left = track.scrollLeft;
+      // Activo = la primera tarjeta que sigue visible al menos a la mitad. El carrusel es
+      // posicionado, así que offsetLeft ya es relativo a él.
+      let index = items.findIndex((el) => el.offsetLeft + el.offsetWidth / 2 > left);
+      if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) index = items.length - 1;
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === Math.max(0, index)));
+    };
+    track.addEventListener('scroll', update, { passive: true });
+  }
+</script>
+
+<style>
+  .dots-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 10px;
+    transition:
+      width 0.25s var(--ease),
+      background-color 0.25s var(--ease),
+      opacity 0.25s var(--ease);
+  }
+
+  .dot.is-active {
+    width: 22px;
+    opacity: 1;
+  }
+
+  .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .dots-row--blue .dot {
+    background: var(--color-contrast-blue);
+    opacity: 0.45;
+  }
+
+  .dots-row--blue .dot.is-active {
+    background: var(--color-blue);
+    opacity: 1;
+  }
+
+  .dots-row--blue .hint {
+    color: var(--color-muted);
+  }
+
+  .dots-row--light .dot {
+    background: var(--color-light-blue);
+    opacity: 0.5;
+  }
+
+  .dots-row--light .dot.is-active {
+    background: #fff;
+    opacity: 1;
+  }
+
+  .dots-row--light .hint {
+    color: var(--color-light-blue);
+  }
+</style>

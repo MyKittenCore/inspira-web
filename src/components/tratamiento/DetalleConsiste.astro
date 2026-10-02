@@ -1,0 +1,123 @@
+---
+// Figma › ¿En qué consiste? (EP-15) con el recuadro "Este tratamiento es para ti si…".
+interface Props {
+  consiste: string[];
+  paraTi: string[];
+}
+
+const { consiste, paraTi } = Astro.props;
+---
+
+<section class="consiste" aria-labelledby="consiste-title">
+  <div class="container layout">
+    <div class="texto">
+      <h2 class="trat-title" id="consiste-title">¿En qué consiste?</h2>
+      {consiste.map((p) => <p>{p}</p>)}
+    </div>
+    {
+      paraTi.length > 0 && (
+        <aside class="para-ti">
+          <h3>Este tratamiento es para ti si…</h3>
+          <ul>
+            {paraTi.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+  </div>
+</section>
+
+<style>
+  .consiste {
+    padding-block: 44px;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .texto {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Los párrafos van separados por una línea en blanco, como en Figma */
+  .texto p + p {
+    margin-top: 12px;
+  }
+
+  .texto p {
+    font-weight: var(--fw-light);
+    font-size: 16px;
+    line-height: 1.8;
+    color: var(--color-ink);
+  }
+
+  .para-ti {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 24px 22px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-soft);
+  }
+
+  h3 {
+    font-weight: var(--fw-medium);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  li {
+    position: relative;
+    padding-left: 19px;
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-light-blue);
+  }
+
+  @media (min-width: 1024px) {
+    .consiste {
+      padding-block: 80px 70px;
+    }
+
+    .layout {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 60px;
+    }
+
+    .texto {
+      flex: 1;
+    }
+
+    .para-ti {
+      flex: 0 0 460px;
+      padding: 28px 32px;
+    }
+  }
+</style>

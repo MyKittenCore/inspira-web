@@ -1,0 +1,33 @@
+---
+// Círculo azul con el isotipo blanco: insignia de hover de las tarjetas y control
+// del comparador antes/después (Figma › "Isotipo (hover)" y "Control · isotipo").
+import IsotipoBlanco from '@/assets/brand/isotipo-blanco.svg';
+
+interface Props {
+  size?: number;
+  class?: string;
+}
+
+const { size = 52, class: className } = Astro.props;
+---
+
+<span class:list={['isotipo-badge', className]} style={`--size:${size}px`} aria-hidden="true">
+  <IsotipoBlanco width={30} height={20.75} />
+</span>
+
+<style>
+  .isotipo-badge {
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: var(--radius-pill);
+    background: var(--color-blue);
+    box-shadow: 0 5px 14px rgb(38 54 173 / 0.3);
+  }
+
+  /* El isotipo va ligeramente a la izquierda del centro, como en Figma (11 px de 52). */
+  .isotipo-badge :global(svg) {
+    transform: translateX(0.5px);
+  }
+</style>

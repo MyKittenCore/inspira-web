@@ -1,0 +1,90 @@
+---
+// Figma › UI / Card · Tratamiento (estados Normal y Hover).
+import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
+import Icon from '@/components/ui/Icon.astro';
+import IsotipoBadge from '@/components/ui/IsotipoBadge.astro';
+import type { Tratamiento } from '@/lib/cms';
+
+interface Props {
+  tratamiento: Tratamiento;
+  class?: string;
+}
+
+const { tratamiento, class: className } = Astro.props;
+---
+
+<a href={`/tratamientos/${tratamiento.slug}`} class:list={['card-trat', className]}>
+  <EspecialidadIcon name={tratamiento.icono} size={56} />
+  <h3 class="name">{tratamiento.nombre}</h3>
+  <p class="summary">{tratamiento.resumen}</p>
+  <span class="more">Ver tratamiento <Icon name="flecha" size={16} /></span>
+  <IsotipoBadge class="badge" />
+</a>
+
+<style>
+  .card-trat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 28px;
+    background: #fff;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-sm);
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+
+  .name {
+    font-weight: var(--fw-medium);
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .summary {
+    max-width: 284px;
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: var(--fw-medium);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .card-trat :global(.badge) {
+    position: absolute;
+    top: 16.5px;
+    right: 16.5px;
+    opacity: 0;
+    transform: scale(0.8);
+    transition:
+      opacity 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  /* El borde de 1.5 px se simula con una sombra interior para no mover el contenido. */
+  .card-trat:hover,
+  .card-trat:focus-visible {
+    border-color: var(--color-blue);
+    box-shadow:
+      inset 0 0 0 0.5px var(--color-blue),
+      0 10px 26px rgb(38 54 173 / 0.18);
+  }
+
+  .card-trat:hover :global(.badge),
+  .card-trat:focus-visible :global(.badge) {
+    opacity: 1;
+    transform: scale(1);
+  }
+</style>

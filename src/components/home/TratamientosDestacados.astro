@@ -1,0 +1,85 @@
+---
+// Figma › Tratamientos (EP-03). Diseño de sonrisa y ortodoncia siempre primero (EP-20).
+// Desktop muestra seis tarjetas; mobile, las tres primeras.
+import TratamientoCard from '@/components/cards/TratamientoCard.astro';
+import Button from '@/components/ui/Button.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { Tratamiento } from '@/lib/cms';
+
+interface Props {
+  tratamientos: Tratamiento[];
+}
+
+const destacados = Astro.props.tratamientos.slice(0, 6);
+---
+
+<section class="section" aria-labelledby="tratamientos-title">
+  <div class="container stack">
+    <SectionHeading
+      id="tratamientos-title"
+      eyebrow="Tratamientos"
+      title="Lo que hacemos por tu sonrisa"
+      lead="Cada tratamiento se explica en lenguaje claro para que sepas si es lo que necesitas antes de escribirnos."
+      class="heading-trat"
+    />
+    <ul class="grid">
+      {
+        destacados.map((t, i) => (
+          <li class:list={{ 'hide-m': i >= 3 }}>
+            <TratamientoCard tratamiento={t} />
+          </li>
+        ))
+      }
+    </ul>
+    <div>
+      <Button href="/tratamientos" variant="secondary" blockMobile>Ver todos los tratamientos</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  @media (max-width: 1023px) {
+    .stack :global(.heading-trat .lead) {
+      display: none;
+    }
+  }
+
+  .grid {
+    display: grid;
+    gap: 24px;
+  }
+
+  .grid li,
+  .grid li > :global(*) {
+    height: 100%;
+  }
+
+  @media (max-width: 767px) {
+    .hide-m {
+      display: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .stack {
+      gap: 44px;
+    }
+
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 35px 24px;
+    }
+  }
+</style>

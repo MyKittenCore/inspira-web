@@ -1,0 +1,53 @@
+---
+import Cifras from '@/components/home/Cifras.astro';
+import CasosPreview from '@/components/home/CasosPreview.astro';
+import EquipoPreview from '@/components/home/EquipoPreview.astro';
+import Hero from '@/components/home/Hero.astro';
+import Instalaciones from '@/components/home/Instalaciones.astro';
+import Nosotros from '@/components/home/Nosotros.astro';
+import PrimeraVisita from '@/components/home/PrimeraVisita.astro';
+import Resenas from '@/components/home/Resenas.astro';
+import TratamientosDestacados from '@/components/home/TratamientosDestacados.astro';
+import Ubicacion from '@/components/home/Ubicacion.astro';
+import CuestionarioBanner from '@/components/sections/CuestionarioBanner.astro';
+import FaqBlock from '@/components/sections/FaqBlock.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import {
+  getCasos,
+  getCategoriasCaso,
+  getContenidoInicio,
+  getOdontologos,
+  getPreguntasFrecuentes,
+  getResenas,
+  getTratamientosDestacados,
+} from '@/lib/cms';
+
+const [tratamientos, odontologos, casos, resenas, faq] = await Promise.all([
+  getTratamientosDestacados(),
+  getOdontologos(),
+  getCasos(),
+  getResenas(),
+  getPreguntasFrecuentes('inicio'),
+]);
+const contenido = getContenidoInicio();
+---
+
+<BaseLayout description="Estudio dental en Col. del Valle, CDMX. Diseño de sonrisa, ortodoncia y tratamientos con especialistas propios, diagnóstico preciso y tecnología. Agenda tu valoración por WhatsApp.">
+  <Hero />
+  <Cifras cifras={contenido.cifras} />
+  <TratamientosDestacados tratamientos={tratamientos} />
+  <CuestionarioBanner />
+  <PrimeraVisita pasos={contenido.pasosPrimeraVisita} reel={contenido.reelPrimeraVisita} />
+  <Nosotros mision={contenido.mision} vision={contenido.vision} valores={contenido.valores} />
+  <EquipoPreview odontologos={odontologos} />
+  <CasosPreview casos={casos} categorias={getCategoriasCaso()} />
+  <Instalaciones instalaciones={contenido.instalaciones} />
+  <Resenas resenas={resenas} />
+  <Ubicacion />
+  <FaqBlock
+    titulo="Primera consulta"
+    cierre="¿Tu duda sobre primera consulta no está aquí?"
+    preguntas={faq}
+    maxMobile={2}
+  />
+</BaseLayout>

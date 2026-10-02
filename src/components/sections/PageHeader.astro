@@ -1,0 +1,76 @@
+---
+// Figma › "Encabezado de página" de los apartados interiores (Tratamientos, Equipo, Casos…).
+interface Props {
+  eyebrow: string;
+  title: string;
+  lead: string;
+  leadMobile?: string;
+}
+
+const { eyebrow, title, lead, leadMobile } = Astro.props;
+---
+
+<header class="page-header">
+  <div class="container inner">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    {
+      leadMobile ? (
+        <p class="lead-page">
+          <span class="only-desktop">{lead}</span>
+          <span class="only-mobile">{leadMobile}</span>
+        </p>
+      ) : (
+        <p class="lead-page">{lead}</p>
+      )
+    }
+  </div>
+</header>
+
+<style>
+  .page-header {
+    padding-block: 36px;
+    background: var(--color-bg-soft);
+  }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  h1 {
+    font-weight: var(--fw-semibold);
+    font-size: 32px;
+    line-height: 1.2;
+    color: var(--color-blue);
+  }
+
+  .lead-page {
+    max-width: 720px;
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 1024px) {
+    .page-header {
+      padding-block: 72px;
+    }
+
+    .inner {
+      gap: 14px;
+    }
+
+    h1 {
+      font-size: 46px;
+      line-height: 1.5;
+    }
+
+    .lead-page {
+      font-size: 17px;
+      line-height: 1.7;
+    }
+  }
+</style>

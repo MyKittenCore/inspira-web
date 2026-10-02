@@ -1,0 +1,140 @@
+---
+// Figma › UI / Card · Odontólogo (estados Normal y Hover).
+import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
+import IsotipoBadge from '@/components/ui/IsotipoBadge.astro';
+import type { Odontologo } from '@/lib/cms';
+
+interface Props {
+  odontologo: Odontologo;
+  class?: string;
+}
+
+const { odontologo, class: className } = Astro.props;
+const { foto } = odontologo;
+---
+
+<a href={`/equipo/${odontologo.slug}`} class:list={['card-odo', className]}>
+  <div class="photo">
+    {
+      foto ? (
+        <Image
+          src={foto.src}
+          alt={foto.alt}
+          width={foto.width ?? 820}
+          height={foto.height ?? 600}
+          widths={[410, 820]}
+          sizes="(min-width: 1024px) 410px, 262px"
+        />
+      ) : (
+        <span class="photo-placeholder">Retrato profesional</span>
+      )
+    }
+  </div>
+  <div class="body">
+    <h3 class="name">{odontologo.nombre}</h3>
+    <p class="specialty">{odontologo.especialidad}</p>
+    <p class="cedula">Cédula profesional {odontologo.cedula}</p>
+    <span class="more">Ver perfil <Icon name="flecha" size={16} /></span>
+  </div>
+  <IsotipoBadge class="badge" />
+</a>
+
+<style>
+  .card-odo {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 26px;
+    background: #fff;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-sm);
+    transition:
+      border-color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease);
+  }
+
+  .photo {
+    display: grid;
+    place-items: center;
+    height: 300px;
+    background: var(--color-bg-soft);
+  }
+
+  .photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-placeholder {
+    font-weight: var(--fw-medium);
+    font-size: 12px;
+    color: var(--color-contrast-blue);
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 26px 0;
+  }
+
+  .name {
+    font-weight: var(--fw-medium);
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  .specialty {
+    font-weight: var(--fw-medium);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .cedula {
+    font-weight: var(--fw-light);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  .more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 10px;
+    font-weight: var(--fw-medium);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .card-odo :global(.badge) {
+    position: absolute;
+    top: 16.5px;
+    right: 16.5px;
+    opacity: 0;
+    transform: scale(0.8);
+    transition:
+      opacity 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .card-odo:hover,
+  .card-odo:focus-visible {
+    border-color: var(--color-blue);
+    box-shadow:
+      inset 0 0 0 0.5px var(--color-blue),
+      0 10px 26px rgb(38 54 173 / 0.18);
+  }
+
+  .card-odo:hover :global(.badge),
+  .card-odo:focus-visible :global(.badge) {
+    opacity: 1;
+    transform: scale(1);
+  }
+</style>

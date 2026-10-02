@@ -1,0 +1,107 @@
+---
+// Figma › Tratamientos — Desktop (26:730) y Mobile (30:534). EP-03, EP-14, EP-18, EP-19.
+import TratamientoCard from '@/components/cards/TratamientoCard.astro';
+import CuestionarioBanner from '@/components/sections/CuestionarioBanner.astro';
+import FaqBlock from '@/components/sections/FaqBlock.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import ReelsSection from '@/components/sections/ReelsSection.astro';
+import Button from '@/components/ui/Button.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPreguntasFrecuentes, getReelsVariados, getTratamientos } from '@/lib/cms';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const [tratamientos, reels, faq] = await Promise.all([
+  getTratamientos(),
+  getReelsVariados(4),
+  getPreguntasFrecuentes('tratamientos'),
+]);
+---
+
+<BaseLayout
+  title="Tratamientos"
+  description="Diseño de sonrisa, ortodoncia, implantes, endodoncia, blanqueamiento y más tratamientos dentales con especialistas propios en Col. del Valle, CDMX."
+>
+  <PageHeader
+    eyebrow="Tratamientos"
+    title="Todo lo que podemos hacer por ti"
+    lead="Tratamientos con especialistas propios. Si no sabes cuál necesitas, escríbenos por WhatsApp y te orientamos sin costo."
+    leadMobile="Tratamientos con especialistas propios."
+  />
+
+  <section class="listado" aria-label="Listado de tratamientos">
+    <div class="container stack">
+      <ul class="grid">
+        {
+          tratamientos.map((t) => (
+            <li>
+              <TratamientoCard tratamiento={t} />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="only-mobile">
+        <Button href={whatsappUrl()} icon="whatsapp" blockMobile>Agendar por WhatsApp</Button>
+      </div>
+      <CuestionarioBanner inline />
+    </div>
+  </section>
+
+  <ReelsSection
+    variante="general"
+    reels={reels}
+    tratamientos={tratamientos}
+    titulo="Cuida tu tratamiento en casa"
+    descripcion="Reels de nuestro Instagram con recomendaciones de cuidado e higiene bucal, relacionados con cada tratamiento. Se reproducen aquí mismo, sin salir del sitio."
+    descripcionMobile="Reels de nuestro Instagram con consejos de cuidado e higiene bucal. Se reproducen aquí mismo."
+  />
+
+  <FaqBlock
+    titulo="Sobre los tratamientos"
+    cierre="¿Tu duda sobre los tratamientos no está aquí?"
+    preguntas={faq}
+    tono="white"
+    maxMobile={2}
+  />
+</BaseLayout>
+
+<style>
+  .listado {
+    padding-block: 40px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .grid li > :global(*) {
+    height: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .listado {
+      padding-block: 80px;
+    }
+
+    .stack {
+      gap: 40px;
+    }
+
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

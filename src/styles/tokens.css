@@ -1,0 +1,71 @@
+/*
+ * Tokens de diseño — Figma "01 · Fundamentos".
+ * Paleta del brandbook: #2736AD es el color de acción (CTA, encabezado, pie);
+ * #83D9F8 queda para acentos sobre azul y fondos, nunca como texto sobre blanco.
+ */
+:root {
+  /* Marca */
+  --color-blue: #2736ad;
+  --color-light-blue: #83d9f8;
+  --color-contrast-blue: #8baed9;
+  --color-grey: #c8c8c8;
+
+  /* Interfaz */
+  --color-bg: #ffffff;
+  --color-bg-soft: #e6f7fe;
+  --color-ink: #111318;
+  --color-muted: #5b6273;
+  --color-divider: #e9e9e9;
+  --color-number-soft: #d4d7ef;
+  --color-veil: rgb(17 19 24 / 0.5);
+  --color-separator-soft: rgb(139 174 217 / 0.5);
+
+  /* Rellenos provisionales mientras llega la fotografía del cliente */
+  --gradient-media: linear-gradient(146deg, #8baed9 14.3%, #5e7fc7 85.7%);
+  --gradient-reel: linear-gradient(130deg, #9cc0e6 14.3%, #5e7fc7 85.7%);
+  --gradient-after: linear-gradient(152deg, #c9dcf0 14.3%, #8baed9 85.7%);
+  --gradient-before: linear-gradient(133deg, #9fb6d4 14.3%, #6e86ae 85.7%);
+  --gradient-caption: linear-gradient(180deg, rgb(27 38 128 / 0) 0%, rgb(27 38 128 / 0.9) 100%);
+
+  /* Tipografía: Poppins sustituye a Niveau Grotesk y Sacramento a Moscato Script */
+  --font-sans: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-script: 'Sacramento', cursive;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+
+  /* Forma */
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 100px;
+
+  --shadow-hero-panel: 0 12px 40px rgb(38 54 173 / 0.18);
+  --shadow-play: 0 8px 22px rgb(13 20 77 / 0.3);
+  --shadow-step: 0 8px 20px rgb(38 54 173 / 0.1);
+  --shadow-menu: 0 16px 32px rgb(18 20 26 / 0.18);
+
+  /* Layout: 1440 de lienzo, 80 de margen → 1280 de contenido. Mobile: 20 de margen. */
+  --container: 1280px;
+  --gutter: 20px;
+  --section-y: 44px;
+  --header-h: 69px;
+
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 40px;
+    --section-y: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 80px;
+    --section-y: 90px;
+    --header-h: 92px;
+  }
+}

@@ -1,0 +1,49 @@
+---
+// Figma › Casos antes y después (EP-07, EP-08) en el inicio: dos casos (uno en mobile)
+// y sólo los filtros de los tratamientos que ya tienen casos publicados.
+import CasosGaleria from '@/components/sections/CasosGaleria.astro';
+import Button from '@/components/ui/Button.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { Caso, CategoriaCaso } from '@/lib/cms';
+
+interface Props {
+  casos: Caso[];
+  categorias: CategoriaCaso[];
+}
+
+const { casos } = Astro.props;
+const categorias = Astro.props.categorias.filter((cat) => casos.some((c) => c.categoria === cat.slug));
+---
+
+<section class="section section--soft" aria-labelledby="casos-title">
+  <div class="container stack">
+    <SectionHeading
+      id="casos-title"
+      eyebrow="Casos reales"
+      title="El antes y el después de nuestros pacientes"
+      titleMobile="El antes y el después"
+      lead="Casos reales agrupados por tipo de tratamiento. Todas las fotografías se publican con consentimiento informado del paciente."
+      leadMobile="Publicados con consentimiento del paciente."
+    />
+
+    <CasosGaleria casos={casos} categorias={categorias} limite={{ desktop: 2, mobile: 1 }} />
+
+    <div class="only-desktop">
+      <Button href="/casos" variant="secondary">Ver todos los casos</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  @media (min-width: 1024px) {
+    .stack {
+      gap: 44px;
+    }
+  }
+</style>

@@ -1,0 +1,65 @@
+---
+interface Props {
+  eyebrow: string;
+  eyebrowMobile?: string;
+  title: string;
+  /** Título alterno para mobile cuando el diseño de 390 lo acorta. */
+  titleMobile?: string;
+  lead?: string;
+  leadMobile?: string;
+  id?: string;
+  class?: string;
+}
+
+const { eyebrow, eyebrowMobile, title, titleMobile, lead, leadMobile, id, class: className } = Astro.props;
+---
+
+<header class:list={['heading', className]}>
+  {
+    eyebrowMobile ? (
+      <p class="eyebrow">
+        <span class="only-desktop">{eyebrow}</span>
+        <span class="only-mobile">{eyebrowMobile}</span>
+      </p>
+    ) : (
+      <p class="eyebrow">{eyebrow}</p>
+    )
+  }
+  <h2 class="title" id={id}>
+    {
+      titleMobile ? (
+        <>
+          <span class="only-desktop">{title}</span>
+          <span class="only-mobile">{titleMobile}</span>
+        </>
+      ) : (
+        title
+      )
+    }
+  </h2>
+  {
+    lead &&
+      (leadMobile ? (
+        <p class="lead">
+          <span class="only-desktop">{lead}</span>
+          <span class="only-mobile">{leadMobile}</span>
+        </p>
+      ) : (
+        <p class="lead">{lead}</p>
+      ))
+  }
+</header>
+
+<style>
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  @media (min-width: 1024px) {
+    .heading {
+      gap: 12px;
+    }
+  }
+</style>

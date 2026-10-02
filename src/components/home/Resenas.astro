@@ -1,0 +1,113 @@
+---
+// Figma › Reseñas de Google (EP-09). Única fuente: Google Maps (RN-04). El sitio no
+// capta reseñas; quien quiera dejar una va directo al perfil de la clínica.
+import ResenaCard from '@/components/cards/ResenaCard.astro';
+import Button from '@/components/ui/Button.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { Resena } from '@/lib/cms';
+import { clinic } from '@/lib/site';
+
+interface Props {
+  resenas: Resena[];
+}
+
+const resenas = Astro.props.resenas.slice(0, 3);
+---
+
+<section class="section" aria-labelledby="resenas-title">
+  <div class="container stack">
+    <SectionHeading
+      id="resenas-title"
+      eyebrow="Lo que dicen nuestros pacientes"
+      eyebrowMobile="Reseñas verificadas"
+      title="Reseñas verificadas en Google"
+      titleMobile="Lo que dicen nuestros pacientes"
+      lead="Las reseñas provienen directamente de Google Maps y se muestran sin edición."
+      leadMobile="Provienen de Google Maps y no se editan."
+      class="resenas-heading"
+    />
+    <ul class="cards">
+      {
+        resenas.map((r, i) => (
+          <li class:list={{ 'only-desktop': i > 0 }}>
+            <ResenaCard resena={r} />
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="google only-desktop">
+      <div class="google-copy">
+        <h3>¿Ya te atendimos? Déjanos tu reseña en Google</h3>
+        <p>
+          El sitio no captura reseñas por su cuenta: se muestran tal como aparecen en Google Maps y desde ahí puedes dejar
+          la tuya.
+        </p>
+      </div>
+      <div class="google-actions">
+        <Button href={clinic.maps.reviewsUrl} variant="secondary">Ver todas las reseñas</Button>
+        <Button href={clinic.maps.writeReviewUrl}>Dejar mi reseña</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .cards {
+    display: grid;
+    gap: 24px;
+  }
+
+  .google {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding: 32px 40px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-soft);
+  }
+
+  .google-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 620px;
+  }
+
+  .google h3 {
+    font-weight: var(--fw-medium);
+    font-size: 22px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .google p {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  .google-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 14px;
+  }
+
+  @media (min-width: 1024px) {
+    .stack {
+      gap: 44px;
+    }
+
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

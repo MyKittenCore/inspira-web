@@ -1,0 +1,263 @@
+---
+// Figma › Nosotros · misión, visión y valores (EP-13, B-03). En el sitio completo este
+// contenido vive en Equipo (RN-06); en el inicio va como presentación breve.
+import type { Valor } from '@/lib/cms';
+import { clinic } from '@/lib/site';
+
+interface Props {
+  mision: string;
+  vision: string;
+  valores: Valor[];
+}
+
+const { mision, vision, valores } = Astro.props;
+---
+
+<section class="section section--soft" aria-labelledby="nosotros-title">
+  <div class="container layout">
+    <div class="intro">
+      <p class="eyebrow">Nosotros</p>
+      <h2 class="title nosotros-title" id="nosotros-title">No es odontología <br class="only-desktop" />convencional</h2>
+      <p class="text">
+        Nuestro amor por la odontología se refleja en la forma en que cuidamos de ti y de tu sonrisa, siempre a la
+        vanguardia para poder crear nuevas formas de ayudarte, con empatía y dedicación.
+      </p>
+      <p class="hashtag">{clinic.hashtag}</p>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <h3 class="card-label">Misión</h3>
+        <p class="card-text">{mision}</p>
+      </article>
+      <article class="card">
+        <h3 class="card-label">Visión</h3>
+        <p class="card-text">{vision}</p>
+      </article>
+      <article class="valores">
+        <h3 class="valores-title">Nuestros valores</h3>
+        <ol>
+          {
+            valores.map((v, i) => (
+              <li class="valor">
+                <span class="valor-num" aria-hidden="true">
+                  {i + 1}
+                </span>
+                <div class="valor-body">
+                  <strong>{v.nombre}</strong>
+                  <p>{v.descripcion}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .intro,
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .text {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  .hashtag {
+    font-family: var(--font-script);
+    font-size: 28px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 22px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+  }
+
+  .card-label {
+    font-weight: var(--fw-medium);
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--color-contrast-blue);
+  }
+
+  .card-text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--color-ink);
+  }
+
+  .valores {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 4px;
+  }
+
+  .valores-title {
+    font-weight: var(--fw-medium);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .valores ol {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .valor {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px 18px 18px;
+    border-radius: var(--radius-sm);
+    background: #fff;
+  }
+
+  .valor-num {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-pill);
+    background: var(--color-blue);
+    color: #fff;
+    font-weight: var(--fw-medium);
+    font-size: 15px;
+  }
+
+  .valor-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .valor-body strong {
+    font-weight: var(--fw-medium);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .valor-body p {
+    font-weight: var(--fw-light);
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .layout {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 70px;
+    }
+
+    .intro {
+      flex: 0 0 500px;
+      gap: 20px;
+    }
+
+    .nosotros-title {
+      margin-top: 18px;
+      line-height: 1.2;
+    }
+
+    .text {
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--color-ink);
+    }
+
+    .hashtag {
+      font-size: 34px;
+    }
+
+    .cards {
+      flex: 0 1 610px;
+      gap: 18px;
+    }
+
+    .card {
+      gap: 8px;
+      padding: 24px 28px;
+    }
+
+    .card-label,
+    .valores-title {
+      font-weight: var(--fw-medium);
+      font-size: 19px;
+      line-height: 1.5;
+      letter-spacing: 0;
+      text-transform: none;
+      color: var(--color-blue);
+    }
+
+    .card-text {
+      font-weight: var(--fw-light);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--color-muted);
+    }
+
+    .valores {
+      gap: 8px;
+      margin-top: 0;
+      padding: 24px 28px;
+      border-radius: var(--radius-sm);
+      background: #fff;
+    }
+
+    .valores ol {
+      gap: 8px;
+    }
+
+    .valor {
+      gap: 12px;
+      padding: 0;
+      background: none;
+    }
+
+    .valor-num {
+      display: none;
+    }
+
+    .valor-body {
+      flex-direction: row;
+      gap: 12px;
+    }
+
+    .valor-body strong {
+      flex: 0 0 100px;
+      font-size: 15px;
+    }
+
+    .valor-body p {
+      font-size: 15px;
+    }
+  }
+</style>

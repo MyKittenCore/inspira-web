@@ -1,0 +1,172 @@
+---
+// Figma › UI / Reproductor de vídeo (EP-16). El vídeo corre dentro del sitio:
+// archivo propio (S3/CloudFront) con controles nativos, o YouTube cargado al pulsar
+// (así no se descarga nada de YouTube hasta que la persona decide verlo).
+import type { Video } from '@/lib/cms';
+import Icon from './Icon.astro';
+
+interface Props {
+  video?: Video;
+  title: string;
+}
+
+const { video, title } = Astro.props;
+const youtubeId = video?.src.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/)?.[1];
+const poster = video?.poster ?? (youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : undefined);
+---
+
+<div class="player" data-player>
+  {
+    video && !youtubeId ? (
+      <video src={video.src} poster={poster} controls preload="none" playsinline title={title} />
+    ) : (
+      <>
+        {poster && <img class="poster" src={poster} alt="" loading="lazy" />}
+        <span class="tag">
+          <Icon name="reproducir" size={14} /> Vídeo producido por Inspira
+        </span>
+        {youtubeId ? (
+          <button class="play" type="button" data-youtube={youtubeId} aria-label={`Reproducir: ${title}`}>
+            <Icon name="reproducir" size={34} />
+          </button>
+        ) : (
+          <span class="play" aria-hidden="true">
+            <Icon name="reproducir" size={34} />
+          </span>
+        )}
+        <span class="bar" aria-hidden="true" />
+      </>
+    )
+  }
+</div>
+
+<script>
+  document.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-youtube]');
+    const player = btn?.closest<HTMLElement>('[data-player]');
+    if (!btn || !player) return;
+    const iframe = document.createElement('iframe');
+    iframe.src = `https://www.youtube-nocookie.com/embed/${btn.dataset.youtube}?autoplay=1&rel=0`;
+    iframe.title = btn.getAttribute('aria-label') ?? 'Vídeo';
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    iframe.allowFullscreen = true;
+    player.replaceChildren(iframe);
+  });
+</script>
+
+<style>
+  .player {
+    position: relative;
+    width: 100%;
+    max-width: 880px;
+    aspect-ratio: 16 / 9;
+    margin-inline: auto;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-contrast-blue);
+  }
+
+  .player video,
+  .player :global(iframe),
+  .poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+
+  .tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 12px;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--color-blue);
+    font-weight: var(--fw-medium);
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .tag :global(.icon) {
+    width: 12px;
+    height: 12px;
+  }
+
+  .play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--color-blue);
+    box-shadow: 0 6px 20px rgb(38 54 173 / 0.3);
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s var(--ease);
+  }
+
+  .play :global(.icon) {
+    position: absolute;
+    left: 21px;
+    top: 19px;
+    width: 25px;
+    height: 25px;
+  }
+
+  button.play:hover {
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  /* Barra decorativa de reproducción del diseño (sólo en el estado de espera) */
+  .bar {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 24px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, #fff 0 21.6%, rgb(255 255 255 / 0.45) 21.6% 100%);
+  }
+
+  @media (min-width: 1024px) {
+    .player {
+      border-radius: 14px;
+    }
+
+    .tag {
+      top: 24px;
+      left: 24px;
+      padding: 8px 16px 8px 14px;
+      font-size: 12px;
+    }
+
+    .tag :global(.icon) {
+      width: 14px;
+      height: 14px;
+    }
+
+    .play {
+      top: calc(50% - 8.5px);
+      width: 88px;
+      height: 88px;
+    }
+
+    .play :global(.icon) {
+      left: 29px;
+      top: 27px;
+      width: 34px;
+      height: 34px;
+    }
+
+    .bar {
+      bottom: 49px;
+    }
+  }
+</style>

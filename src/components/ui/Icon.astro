@@ -1,0 +1,46 @@
+---
+// Iconos de interfaz (Figma › Iconos de interfaz). Van en línea con fill="currentColor"
+// para que tomen el color del contexto: azul sobre blanco, blanco o azul claro sobre azul.
+const sources = import.meta.glob<string>('../../assets/icons/ui/*.svg', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+export type IconName =
+  | 'whatsapp'
+  | 'instagram'
+  | 'facebook'
+  | 'ubicacion'
+  | 'telefono'
+  | 'correo'
+  | 'horario'
+  | 'estrella'
+  | 'flecha'
+  | 'reproducir';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+
+const { name, size = 20, class: className, label } = Astro.props;
+const raw = sources[`../../assets/icons/ui/${name}.svg`];
+if (!raw) throw new Error(`Icono no encontrado: ${name}`);
+
+const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true" focusable="false"';
+const svg = raw
+  .replace(/\s(width|height)="[^"]*"/g, '')
+  .replace(/\sid="[^"]*"/g, '')
+  .replace('<svg', `<svg width="${size}" height="${size}" class="icon ${className ?? ''}" ${a11y}`);
+---
+
+<Fragment set:html={svg} />
+
+<style is:global>
+  .icon {
+    flex-shrink: 0;
+  }
+</style>

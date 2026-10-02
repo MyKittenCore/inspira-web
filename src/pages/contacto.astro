@@ -1,0 +1,513 @@
+---
+// Figma › Contacto y reseñas — Desktop (28:1493) y Mobile (394:1597).
+// EP-04 (ubicación), EP-09 (reseñas de Google), EP-11 (redes), EP-12 (datos) y RN-03:
+// todo el contacto es por WhatsApp, sin formularios.
+import ResenaCard from '@/components/cards/ResenaCard.astro';
+import FaqBlock from '@/components/sections/FaqBlock.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import Button from '@/components/ui/Button.astro';
+import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getPreguntasFrecuentes, getResenas } from '@/lib/cms';
+import { clinic } from '@/lib/site';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const [resenas, faq] = await Promise.all([getResenas(), getPreguntasFrecuentes('contacto')]);
+
+const datos: { icon: IconName; etiqueta: string; lineas: string[]; nota?: string; href?: string; externo?: boolean }[] = [
+  {
+    icon: 'ubicacion',
+    etiqueta: 'Dirección',
+    lineas: [clinic.address.street, clinic.address.neighborhood, clinic.address.city],
+    nota: clinic.address.references,
+  },
+  { icon: 'horario', etiqueta: 'Horario', lineas: [...clinic.hours.long] },
+  { icon: 'telefono', etiqueta: 'Teléfono', lineas: [clinic.phone.display], href: `tel:${clinic.phone.tel}` },
+  { icon: 'whatsapp', etiqueta: 'WhatsApp', lineas: [clinic.whatsapp.display], href: whatsappUrl(), externo: true },
+  { icon: 'correo', etiqueta: 'Correo', lineas: [clinic.email], href: `mailto:${clinic.email}` },
+];
+
+const pasos = [
+  { icon: 'whatsapp', titulo: 'Escríbenos', texto: 'Toca el botón de WhatsApp desde cualquier página del sitio.' },
+  { icon: 'horario', titulo: 'Te respondemos', texto: 'Lunes a sábado de 10:00 a 19:00 y domingos de 10:00 a 13:00.' },
+  { icon: 'agenda', titulo: 'Agendamos', texto: 'Definimos día y hora para tu valoración, sin llenar ningún formulario.' },
+] as const;
+---
+
+<BaseLayout
+  title="Contacto"
+  description="Calle Amores 1618, int. 502, Col. Del Valle Centro, CDMX. Lunes a sábado de 10:00 a 19:00 y domingo de 10:00 a 13:00. Agenda tu cita por WhatsApp."
+>
+  <PageHeader
+    eyebrow="Contacto"
+    title="Escríbenos o visítanos"
+    lead="Estamos en Col. del Valle y abrimos toda la semana. La forma más rápida de agendar es por WhatsApp."
+  />
+
+  <section class="datos-sec" aria-labelledby="datos-title">
+    <div class="container layout">
+      <div class="map">
+        <iframe
+          src={clinic.maps.embedUrl}
+          title="Mapa de Google Maps con la ubicación de Inspira Estudio Dental"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </div>
+
+      <div class="info">
+        <h2 class="datos-title" id="datos-title">Datos de contacto</h2>
+        <address class="rows">
+          {
+            datos.map((d) => {
+              const contenido = (
+                <>
+                  <Icon name={d.icon} size={22} />
+                  <span class="row-body">
+                    <span class="row-label">{d.etiqueta}</span>
+                    <span class="row-value">
+                      {d.lineas.map((l, i) => (
+                        <>
+                          {i > 0 && <br />}
+                          {l}
+                        </>
+                      ))}
+                    </span>
+                    {d.nota && <span class="row-note">{d.nota}</span>}
+                  </span>
+                </>
+              );
+              return d.href ? (
+                <a
+                  class="row"
+                  href={d.href}
+                  target={d.externo ? '_blank' : undefined}
+                  rel={d.externo ? 'noopener' : undefined}
+                >
+                  {contenido}
+                </a>
+              ) : (
+                <p class="row">{contenido}</p>
+              );
+            })
+          }
+        </address>
+
+        <div class="social">
+          <p class="social-label">Síguenos</p>
+          <ul class="social-list">
+            <li>
+              <a href={clinic.social.instagram} target="_blank" rel="noopener">
+                <Icon name="instagram" size={18} />
+                {clinic.social.instagramHandle}
+              </a>
+            </li>
+            <li>
+              <a href={clinic.social.facebook} target="_blank" rel="noopener">
+                <Icon name="facebook" size={18} />
+                {clinic.name}
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="cta">
+          <Button href={whatsappUrl()} icon="whatsapp" blockMobile>Agendar por WhatsApp</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="resenas-sec" aria-labelledby="resenas-title">
+    <div class="container stack">
+      <SectionHeading
+        id="resenas-title"
+        eyebrow="Reseñas verificadas"
+        title="Lo que dicen nuestros pacientes"
+        lead="Se muestran tal cual aparecen publicadas en Google Maps, sin edición de su contenido."
+      />
+      <ul class="resenas">
+        {
+          resenas.slice(0, 3).map((r) => (
+            <li>
+              <ResenaCard resena={r} />
+            </li>
+          ))
+        }
+      </ul>
+      <div class="resenas-actions">
+        <Button href={clinic.maps.reviewsUrl} variant="secondary" blockMobile>Ver todas las reseñas en Google</Button>
+        <Button href={clinic.maps.writeReviewUrl} blockMobile>Dejar mi reseña en Google</Button>
+      </div>
+    </div>
+  </section>
+
+  <section class="whatsapp-sec" aria-labelledby="whatsapp-title">
+    <div class="container stack">
+      <SectionHeading
+        id="whatsapp-title"
+        eyebrow="Cómo contactarnos"
+        title="Todo se agenda por WhatsApp"
+        lead="El sitio no tiene formularios ni captura tus datos. Escríbenos por WhatsApp y una persona del equipo te responde: es más rápido y así resolvemos tus dudas en el momento."
+      />
+      <ol class="pasos">
+        {
+          pasos.map((p) => (
+            <li class="paso">
+              <span class="paso-icon">
+                {p.icon === 'agenda' ? (
+                  <EspecialidadIcon name="valoracion-diagnostico" size={42} mono />
+                ) : (
+                  <Icon name={p.icon} size={42} />
+                )}
+              </span>
+              <span class="paso-body">
+                <strong>{p.titulo}</strong>
+                <span>{p.texto}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+      <div>
+        <Button href={whatsappUrl()} icon="whatsapp" blockMobile>Agendar por WhatsApp</Button>
+      </div>
+    </div>
+  </section>
+
+  <FaqBlock
+    titulo="Costos y formas de pago"
+    cierre="¿Tu duda sobre costos y formas de pago no está aquí?"
+    preguntas={faq}
+    tono="white"
+    tonoMobile="soft"
+  />
+</BaseLayout>
+
+<style>
+  /* ---------- Ubicación y datos ---------- */
+  .datos-sec {
+    padding-block: 44px;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .map {
+    height: 220px;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-contrast-blue);
+  }
+
+  .map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .datos-title {
+    font-weight: var(--fw-medium);
+    font-size: 24px;
+    line-height: 1.4;
+    color: var(--color-blue);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    font-style: normal;
+  }
+
+  .row {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    color: var(--color-blue);
+  }
+
+  .row :global(.icon) {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+  }
+
+  .row-body {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .row-label {
+    font-weight: var(--fw-medium);
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--color-contrast-blue);
+  }
+
+  .row-value {
+    font-weight: var(--fw-light);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  .row-note {
+    font-weight: var(--fw-light);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  a.row:hover .row-value {
+    text-decoration: underline;
+  }
+
+  .social {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .social-label {
+    font-weight: var(--fw-medium);
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--color-contrast-blue);
+  }
+
+  .social-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .social-list a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 22px 11px 18px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-soft);
+    color: var(--color-blue);
+    font-weight: var(--fw-medium);
+    font-size: 13px;
+    line-height: 1.5;
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .social-list a:hover {
+    background: #d3f0fc;
+  }
+
+  /* ---------- Reseñas ---------- */
+  .resenas-sec {
+    padding-block: 44px;
+    background: var(--color-bg-soft);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .resenas {
+    display: grid;
+    gap: 16px;
+  }
+
+  .resenas-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ---------- Todo por WhatsApp ---------- */
+  .whatsapp-sec {
+    padding-block: 44px;
+  }
+
+  .pasos {
+    display: grid;
+    gap: 14px;
+  }
+
+  .paso {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-soft);
+    color: var(--color-blue);
+  }
+
+  .paso-icon {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  .paso-icon :global(.icon),
+  .paso-icon :global(.esp-icon) {
+    width: 32px;
+    height: 32px;
+  }
+
+  .paso-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .paso-body strong {
+    font-weight: var(--fw-medium);
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  .paso-body span {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 768px) {
+    .resenas,
+    .pasos {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .resenas-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .social-list {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .datos-sec {
+      padding-block: 80px;
+    }
+
+    .layout {
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 50px;
+    }
+
+    .map {
+      flex: 0 0 700px;
+      height: 440px;
+    }
+
+    .info {
+      flex: 0 1 450px;
+      gap: 22px;
+    }
+
+    .datos-title {
+      font-size: 28px;
+      line-height: 1.5;
+    }
+
+    .rows {
+      gap: 22px;
+    }
+
+    .row :global(.icon) {
+      width: 22px;
+      height: 22px;
+      margin-top: 0;
+    }
+
+    .row-label {
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: none;
+    }
+
+    .row-note {
+      font-size: 13px;
+    }
+
+    .social {
+      padding-top: 10px;
+    }
+
+    .social-label {
+      font-size: 12px;
+    }
+
+    .social-list {
+      gap: 12px;
+    }
+
+    .cta {
+      padding-top: 8px;
+    }
+
+    .resenas-sec {
+      padding-block: 80px;
+    }
+
+    .resenas-sec .stack {
+      gap: 36px;
+    }
+
+    .resenas,
+    .pasos {
+      gap: 24px;
+    }
+
+    .whatsapp-sec {
+      padding-block: 80px;
+    }
+
+    .whatsapp-sec .stack {
+      gap: 30px;
+    }
+
+    .paso {
+      flex-direction: column;
+      gap: 14px;
+      padding: 28px 30px;
+    }
+
+    .paso-icon :global(.icon),
+    .paso-icon :global(.esp-icon) {
+      width: 42px;
+      height: 42px;
+    }
+
+    .paso-body {
+      gap: 14px;
+    }
+
+    .paso-body strong {
+      font-size: 19px;
+    }
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+// Figma › Equipo (EP-06, EP-10). Mobile: carrusel deslizable + botón al apartado.
+import OdontologoCard from '@/components/cards/OdontologoCard.astro';
+import Button from '@/components/ui/Button.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import type { Odontologo } from '@/lib/cms';
+
+interface Props {
+  odontologos: Odontologo[];
+}
+
+const { odontologos } = Astro.props;
+---
+
+<section class="section" aria-labelledby="equipo-title">
+  <div class="container stack">
+    <SectionHeading
+      id="equipo-title"
+      eyebrow="Equipo"
+      title="Quién va a atenderte"
+      lead="Tres especialistas con formación propia. Cada perfil muestra trayectoria, especialidad y cédula profesional."
+      leadMobile="Tres especialistas con formación propia. Entra a cada perfil para conocer su trayectoria, especialidad y cédula profesional."
+      class="equipo-heading"
+    />
+    <ul class="cards scroller">
+      {
+        odontologos.map((o) => (
+          <li>
+            <OdontologoCard odontologo={o} />
+          </li>
+        ))
+      }
+    </ul>
+    <div class="only-mobile">
+      <Button href="/equipo" variant="secondary" blockMobile>Conocer al equipo</Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .stack :global(.equipo-heading) {
+    gap: 14px;
+  }
+
+  .cards {
+    gap: 14px;
+  }
+
+  .cards li {
+    width: 262px;
+  }
+
+  .cards li > :global(*) {
+    height: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .stack {
+      gap: 44px;
+    }
+
+    .stack :global(.equipo-heading) {
+      gap: 12px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .cards li {
+      width: auto;
+    }
+  }
+</style>

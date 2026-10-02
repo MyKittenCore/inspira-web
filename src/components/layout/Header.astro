@@ -1,0 +1,284 @@
+---
+// Figma › UI / Header (desktop) y Top-bar + Menú desplegable (mobile).
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+import { nav } from '@/lib/site';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+---
+
+<header class="site-header" data-header>
+  <div class="bar container">
+    <a href="/" class="brand" aria-label="Inspira Estudio Dental, inicio">
+      <Logo width={150} class="brand-logo" />
+    </a>
+
+    <nav class="nav-desktop" aria-label="Principal">
+      {
+        nav.map((item) => (
+          <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <Button href={whatsappUrl()} icon="whatsapp" iconSize={20} size="sm" class="cta-desktop">Agendar cita</Button>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu-mobile"
+      aria-label="Abrir menú"
+      data-menu-toggle
+    >
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div class="menu-veil" data-menu-close hidden></div>
+  <nav class="menu-mobile" id="menu-mobile" aria-label="Principal" hidden data-menu>
+    <ul>
+      {
+        nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['menu-item', { 'is-active': isActive(item.href) }]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              <span class="menu-label">{item.label}</span>
+              <Icon name="flecha" size={16} />
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <Button href={whatsappUrl()} icon="whatsapp" class="menu-cta">Agendar por WhatsApp</Button>
+  </nav>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+  const menu = header?.querySelector<HTMLElement>('[data-menu]');
+  const veil = header?.querySelector<HTMLElement>('[data-menu-close]');
+
+  if (header && toggle && menu && veil) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      menu.hidden = !open;
+      veil.hidden = !open;
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    veil.addEventListener('click', () => setOpen(false));
+    menu.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    // Si se agranda la ventana con el menú abierto, se cierra para no dejar el velo.
+    matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && setOpen(false));
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: #fff;
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--header-h);
+  }
+
+  .brand {
+    display: block;
+  }
+
+  .brand :global(.brand-logo) {
+    width: 120px;
+    height: auto;
+  }
+
+  .nav-desktop,
+  .bar :global(.cta-desktop) {
+    display: none;
+  }
+
+  /* Hamburguesa: tres barras de 22 × 2, separadas 5 px */
+  .menu-toggle {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px;
+    margin-right: -10px;
+  }
+
+  .menu-toggle span {
+    display: block;
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-blue);
+    transition:
+      transform 0.25s var(--ease),
+      opacity 0.2s var(--ease);
+  }
+
+  .menu-toggle[aria-expanded='true'] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded='true'] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-toggle[aria-expanded='true'] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .menu-veil {
+    position: fixed;
+    inset: var(--header-h) 0 0;
+    background: var(--color-veil);
+  }
+
+  .menu-mobile {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 8px var(--gutter) 28px;
+    background: #fff;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    box-shadow: var(--shadow-menu);
+    animation: menu-in 0.22s var(--ease);
+  }
+
+  .menu-mobile[hidden],
+  .menu-veil[hidden] {
+    display: none;
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .menu-mobile li + li {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--color-ink);
+  }
+
+  .menu-item :global(.icon) {
+    color: var(--color-contrast-blue);
+  }
+
+  .menu-item.is-active {
+    background: var(--color-bg-soft);
+    color: var(--color-blue);
+    font-weight: var(--fw-medium);
+  }
+
+  .menu-item.is-active .menu-label::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 12px;
+    border-radius: 50%;
+    background: var(--color-blue);
+    vertical-align: middle;
+  }
+
+  .menu-item.is-active :global(.icon) {
+    color: var(--color-blue);
+  }
+
+  .menu-mobile :global(.menu-cta) {
+    display: flex;
+    width: 100%;
+    margin-top: 22px;
+  }
+
+  :global(html.menu-open) {
+    overflow: hidden;
+  }
+
+  @media (min-width: 1024px) {
+    .bar {
+      border-bottom: 1px solid var(--color-grey);
+    }
+
+    .brand :global(.brand-logo) {
+      width: 150px;
+    }
+
+    .nav-desktop {
+      display: flex;
+      gap: 26px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .nav-desktop a {
+      position: relative;
+      padding-block: 4px;
+    }
+
+    .nav-desktop a::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background: var(--color-blue);
+      transform: scaleX(0);
+      transition: transform 0.2s var(--ease);
+    }
+
+    .nav-desktop a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .bar :global(.cta-desktop) {
+      display: inline-flex;
+    }
+
+    .menu-toggle,
+    .menu-mobile,
+    .menu-veil {
+      display: none;
+    }
+  }
+</style>

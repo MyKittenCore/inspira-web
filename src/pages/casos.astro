@@ -1,0 +1,69 @@
+---
+// Figma › Casos antes y después — Desktop (26:1211) y Mobile (452:2095). EP-07, EP-08, EP-19.
+import CasosGaleria from '@/components/sections/CasosGaleria.astro';
+import FaqBlock from '@/components/sections/FaqBlock.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCasos, getCategoriasCaso, getPreguntasFrecuentes } from '@/lib/cms';
+
+const [casos, faq] = await Promise.all([getCasos(), getPreguntasFrecuentes('casos')]);
+---
+
+<BaseLayout
+  title="Casos antes y después"
+  description="Casos reales de pacientes de Inspira Estudio Dental: diseño de sonrisa, ortodoncia, blanqueamiento, implantes y rehabilitación. Publicados con consentimiento informado."
+>
+  <PageHeader
+    eyebrow="Casos reales"
+    title="Antes y después"
+    lead="Casos reales de pacientes de Inspira, agrupados por tipo de tratamiento. Todas las fotografías se publican con su consentimiento informado."
+  />
+
+  <section class="casos" aria-label="Casos filtrados por tratamiento">
+    <div class="container stack">
+      <CasosGaleria casos={casos} categorias={getCategoriasCaso()} enUrl />
+      <p class="consentimiento">
+        Todas las fotografías publicadas en esta sección cuentan con el consentimiento informado y por escrito del
+        paciente. Ninguna imagen permite identificar a la persona más allá de la zona tratada.
+      </p>
+    </div>
+  </section>
+
+  <FaqBlock titulo="Sobre los casos publicados" cierre="¿Tu duda sobre los casos no está aquí?" preguntas={faq} />
+</BaseLayout>
+
+<style>
+  .casos {
+    padding-block: 32px 44px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .consentimiento {
+    padding: 22px 20px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-soft);
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  @media (min-width: 1024px) {
+    .casos {
+      padding-block: 80px;
+    }
+
+    .stack {
+      gap: 40px;
+    }
+
+    .consentimiento {
+      padding: 24px 32px;
+    }
+  }
+</style>

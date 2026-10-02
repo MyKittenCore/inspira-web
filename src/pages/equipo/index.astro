@@ -1,0 +1,119 @@
+---
+// Figma › Equipo — Desktop (27:1213) y Mobile (392:1495). EP-06, EP-13, EP-19.
+// Es el único apartado que presenta a la clínica: no hay sección "Nosotros" (RN-06).
+import OdontologoCard from '@/components/cards/OdontologoCard.astro';
+import Nosotros from '@/components/home/Nosotros.astro';
+import FaqBlock from '@/components/sections/FaqBlock.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getContenidoInicio, getFilosofia, getOdontologos, getPreguntasFrecuentes } from '@/lib/cms';
+
+const [odontologos, faq] = await Promise.all([getOdontologos(), getPreguntasFrecuentes('equipo')]);
+const { mision, vision, valores } = getContenidoInicio();
+---
+
+<BaseLayout
+  title="Equipo"
+  description="Conoce a los especialistas de Inspira Estudio Dental: ortodoncia, endodoncia microscópica y odontología restauradora. Trayectoria, especialidad y cédula profesional."
+>
+  <PageHeader
+    eyebrow="Equipo"
+    title="Las personas detrás de Inspira"
+    lead={`Somos tres especialistas con una misma forma de trabajar: "yo te atiendo como me gustaría ser atendido". Entra a cada perfil para conocer su trayectoria y su cédula profesional.`}
+  />
+
+  <section class="odontologos" aria-label="Odontólogos">
+    <div class="container stack">
+      <ul class="grid">
+        {
+          odontologos.map((o) => (
+            <li>
+              <OdontologoCard odontologo={o} />
+            </li>
+          ))
+        }
+      </ul>
+      <figure class="filosofia">
+        <figcaption class="eyebrow">Nuestra filosofía</figcaption>
+        <blockquote>"{getFilosofia()}"</blockquote>
+      </figure>
+    </div>
+  </section>
+
+  <Nosotros mision={mision} vision={vision} valores={valores} />
+
+  <FaqBlock
+    titulo="Sobre el equipo"
+    cierre="¿Tu duda sobre el equipo no está aquí?"
+    preguntas={faq}
+    tonoMobile="white"
+  />
+</BaseLayout>
+
+<style>
+  .odontologos {
+    padding-block: 44px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .grid li > :global(*) {
+    height: 100%;
+  }
+
+  .filosofia {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 24px 22px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg-soft);
+  }
+
+  blockquote {
+    font-weight: var(--fw-medium);
+    font-size: 22px;
+    line-height: 1.3;
+    color: var(--color-blue);
+  }
+
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .odontologos {
+      padding-block: 80px;
+    }
+
+    .stack {
+      gap: 40px;
+    }
+
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .filosofia {
+      gap: 10px;
+      padding: 40px 48px;
+    }
+
+    blockquote {
+      font-size: 28px;
+      line-height: 1.5;
+    }
+  }
+</style>

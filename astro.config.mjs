@@ -1,0 +1,23 @@
+// @ts-check
+import { defineConfig, envField } from 'astro/config';
+
+// Sitio estático: Netlify lo construye y lo publica. Cuando el panel (Strapi en EC2)
+// publica un cambio, dispara el build hook de Netlify y el sitio se regenera con el
+// contenido nuevo. Por eso todo el contenido se lee en build, no en el navegador.
+export default defineConfig({
+  // Dominio por confirmar con la clínica.
+  site: 'https://inspiraestudiodental.com',
+  output: 'static',
+  trailingSlash: 'never',
+  image: {
+    // Las imágenes que sube el panel viven en S3 y se sirven por CloudFront.
+    // Agregar aquí el dominio de la distribución cuando exista.
+    remotePatterns: [{ protocol: 'https', hostname: '**.cloudfront.net' }],
+  },
+  env: {
+    schema: {
+      STRAPI_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      STRAPI_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
+});

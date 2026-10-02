@@ -1,0 +1,159 @@
+---
+// Filtros por tratamiento + cuadrícula de casos antes/después (EP-07, EP-08). Lo usan
+// el inicio (con límite de casos visibles) y el apartado Casos (todos, con el filtro en
+// la URL para poder enlazar desde el detalle de un tratamiento: /casos?categoria=…).
+// Usa `display: contents`, así sus bloques toman el espaciado de la sección que lo contiene.
+import CasoCard from '@/components/cards/CasoCard.astro';
+import type { Caso, CategoriaCaso } from '@/lib/cms';
+
+interface Props {
+  casos: Caso[];
+  categorias: CategoriaCaso[];
+  /** Casos visibles a la vez; sin límite, se muestran todos los del filtro. */
+  limite?: { desktop: number; mobile: number };
+  /** Lee y actualiza ?categoria= en la URL. */
+  enUrl?: boolean;
+}
+
+const { casos, categorias, limite, enUrl = false } = Astro.props;
+const filtros = [{ slug: 'todos', nombre: 'Todos' }, ...categorias];
+const inicialesVisibles = limite?.desktop ?? Infinity;
+---
+
+<div
+  class="galeria"
+  data-casos
+  data-limite-desktop={limite?.desktop}
+  data-limite-mobile={limite?.mobile}
+  data-en-url={enUrl ? '' : undefined}
+>
+  <div class="chips scroller" role="group" aria-label="Filtrar casos por tratamiento">
+    {
+      filtros.map((f, i) => (
+        <button type="button" class="chip" data-filtro={f.slug} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {f.nombre}
+        </button>
+      ))
+    }
+  </div>
+
+  <ul class="cases" aria-live="polite">
+    {
+      casos.map((c, i) => (
+        <li data-categoria={c.categoria} hidden={i >= inicialesVisibles}>
+          <CasoCard caso={c} />
+        </li>
+      ))
+    }
+  </ul>
+  <p class="empty" hidden data-empty>Pronto publicaremos casos de este tratamiento.</p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>('[data-casos]')) {
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filtro]')];
+    const items = root.querySelectorAll<HTMLElement>('.cases > li');
+    const empty = root.querySelector<HTMLElement>('[data-empty]');
+    const desktop = matchMedia('(min-width: 1024px)');
+    const { limiteDesktop, limiteMobile } = root.dataset;
+    const enUrl = 'enUrl' in root.dataset;
+
+    const desdeUrl = enUrl ? new URLSearchParams(location.search).get('categoria') : null;
+    let filtro = chips.some((c) => c.dataset.filtro === desdeUrl) ? desdeUrl! : 'todos';
+
+    const render = () => {
+      const limite = Number((desktop.matches ? limiteDesktop : limiteMobile) ?? Infinity);
+      let shown = 0;
+      items.forEach((li) => {
+        const match = filtro === 'todos' || li.dataset.categoria === filtro;
+        li.hidden = !match || shown >= limite;
+        if (!li.hidden) shown++;
+      });
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filtro === filtro)));
+      if (empty) empty.hidden = shown > 0;
+    };
+
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        filtro = chip.dataset.filtro ?? 'todos';
+        if (enUrl) {
+          const url = new URL(location.href);
+          if (filtro === 'todos') url.searchParams.delete('categoria');
+          else url.searchParams.set('categoria', filtro);
+          history.replaceState(null, '', url);
+        }
+        render();
+      }),
+    );
+    desktop.addEventListener('change', render);
+    render();
+    if (desdeUrl) root.querySelector<HTMLElement>('[aria-pressed="true"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
+</script>
+
+<style>
+  .galeria {
+    display: contents;
+  }
+
+  .chips {
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 10px 22px;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--color-muted);
+    font-weight: var(--fw-medium);
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+
+  .chip:hover {
+    border-color: var(--color-blue);
+    color: var(--color-blue);
+  }
+
+  .chip[aria-pressed='true'] {
+    border-color: var(--color-blue);
+    background: var(--color-blue);
+    color: #fff;
+  }
+
+  .cases {
+    display: grid;
+    gap: 16px;
+  }
+
+  .cases li[hidden] {
+    display: none;
+  }
+
+  .empty {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .chips {
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .cases {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+  }
+</style>

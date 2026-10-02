@@ -1,0 +1,94 @@
+---
+// Figma › Cuidados que requiere (EP-15).
+import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
+import type { Cuidado } from '@/lib/cms';
+
+interface Props {
+  cuidados: Cuidado[];
+}
+
+const { cuidados } = Astro.props;
+---
+
+<section class="cuidados" aria-labelledby="cuidados-title">
+  <div class="container stack">
+    <h2 class="trat-title" id="cuidados-title">Qué cuidados requiere</h2>
+    <ul class="cards">
+      {
+        cuidados.map((c) => (
+          <li class="card">
+            <EspecialidadIcon name={c.icono} size={52} />
+            <h3>{c.titulo}</h3>
+            <p>{c.descripcion}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .cuidados {
+    padding-block: 44px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .cards {
+    display: grid;
+    gap: 16px;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 24px 22px;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-sm);
+  }
+
+  h3 {
+    font-weight: var(--fw-medium);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .card p {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 768px) {
+    .cards {
+      grid-template-columns: repeat(3, 1fr);
+      align-items: start;
+      gap: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cuidados {
+      padding-block: 80px 70px;
+    }
+
+    .stack {
+      gap: 32px;
+    }
+
+    .card {
+      padding: 28px;
+    }
+
+    h3 {
+      font-size: 19px;
+    }
+  }
+</style>

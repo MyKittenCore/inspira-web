@@ -1,0 +1,86 @@
+---
+// Figma › CTA de cierre · WhatsApp (EP-17). El mensaje de WhatsApp ya nombra el
+// tratamiento desde el que llega la persona (US-07).
+import Button from '@/components/ui/Button.astro';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+interface Props {
+  nombre: string;
+  /** Nombre dentro de la frase: "¿Te animas a empezar tu {…}?" */
+  enFrase: string;
+}
+
+const { nombre, enFrase } = Astro.props;
+---
+
+<section class="cta-cierre on-blue" aria-labelledby="cta-title">
+  <div class="container stack">
+    <h2 id="cta-title">¿Te animas a empezar tu {enFrase}?</h2>
+    <p>
+      <span class="only-desktop">
+        Escríbenos y agendamos tu valoración. Al abrir WhatsApp, el mensaje ya lleva escrito el tratamiento que estabas
+        leyendo, para que no tengas que explicarlo de nuevo.
+      </span>
+      <span class="only-mobile">
+        Al abrir WhatsApp, el mensaje ya lleva escrito el tratamiento que estabas leyendo.
+      </span>
+    </p>
+    <Button href={whatsappUrl({ tratamiento: nombre })} variant="outline-white" icon="whatsapp" class="cta-btn">
+      <span class="only-desktop">Agendar valoración de {enFrase}</span>
+      <span class="only-mobile">Agendar valoración</span>
+    </Button>
+  </div>
+</section>
+
+<style>
+  .cta-cierre {
+    padding-block: 48px;
+    background: var(--color-blue);
+    color: #fff;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+  }
+
+  h2 {
+    font-weight: var(--fw-medium);
+    font-size: 26px;
+    line-height: 1.3;
+  }
+
+  p {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--color-light-blue);
+  }
+
+  .stack :global(.cta-btn) {
+    border-width: 1px;
+  }
+
+  @media (min-width: 1024px) {
+    .cta-cierre {
+      padding-block: 72px;
+    }
+
+    .stack {
+      align-items: center;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 38px;
+      line-height: 1.5;
+    }
+
+    p {
+      max-width: 760px;
+      font-size: 16px;
+    }
+  }
+</style>

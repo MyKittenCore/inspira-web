@@ -1,0 +1,64 @@
+---
+// Iconos de especialidades (Figma › Iconografía propia). Son multicolor, así que se
+// sirven como archivo y el navegador los cachea entre páginas.
+import type { IconoEspecialidad } from '@/lib/cms';
+import isotipoAzul from '@/assets/brand/isotipo-azul.svg?url';
+
+const sources = import.meta.glob<string>('../../assets/icons/especialidades/*.svg', {
+  query: '?url',
+  import: 'default',
+  eager: true,
+});
+
+interface Props {
+  name: IconoEspecialidad | 'isotipo';
+  /** Lado de la caja del icono, como en Figma (el glifo ocupa 92/120 de la caja). */
+  size: number;
+  /** Silueta en un solo color (el del texto), como en "Todo se agenda por WhatsApp". */
+  mono?: boolean;
+  class?: string;
+}
+
+const { name, size, mono = false, class: className } = Astro.props;
+const src = name === 'isotipo' ? isotipoAzul : sources[`../../assets/icons/especialidades/${name}.svg`];
+if (!src) throw new Error(`Icono de especialidad no encontrado: ${name}`);
+---
+
+<span class:list={['esp-icon', { 'esp-icon--isotipo': name === 'isotipo' }, className]} style={`--size:${size}px`}>
+  {
+    mono ? (
+      // Entre comillas: los SVG pequeños llegan como data-URI con comillas simples.
+      <span class="mono" style={`--src:url("${src}")`} aria-hidden="true" />
+    ) : (
+      <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" />
+    )
+  }
+</span>
+
+<style>
+  .esp-icon {
+    display: grid;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    flex-shrink: 0;
+  }
+
+  img {
+    width: 76.67%;
+    height: 76.67%;
+    object-fit: contain;
+  }
+
+  .mono {
+    width: 76.67%;
+    height: 76.67%;
+    background: currentColor;
+    mask: var(--src) center / contain no-repeat;
+    -webkit-mask: var(--src) center / contain no-repeat;
+  }
+
+  .esp-icon--isotipo img {
+    width: 95%;
+  }
+</style>

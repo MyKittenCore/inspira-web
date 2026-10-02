@@ -1,0 +1,285 @@
+---
+// Figma › UI / Pregunta frecuente (EP-19). Bloque de cierre de cada apartado (RN-05):
+// solo las preguntas de ese apartado, con su propio FAQPage para buscadores.
+// <details> despliega sin recargar la página y funciona sin JavaScript.
+// En el detalle de un tratamiento lleva descripción y el botón va antes del texto.
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { Pregunta } from '@/lib/cms';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+interface Props {
+  titulo: string;
+  lead?: string;
+  preguntas: Pregunta[];
+  /** Texto junto al botón de WhatsApp, p. ej. "¿Tu duda sobre primera consulta no está aquí?" */
+  cierre: string;
+  botonPrimero?: boolean;
+  tono?: 'soft' | 'white';
+  tonoMobile?: 'soft' | 'white';
+  whatsapp?: string;
+  /** Cuántas preguntas mostrar en mobile (el diseño de 390 muestra menos). */
+  maxMobile?: number;
+}
+
+const {
+  titulo,
+  lead,
+  preguntas,
+  cierre,
+  botonPrimero = false,
+  tono = 'soft',
+  tonoMobile = tono,
+  whatsapp = whatsappUrl(),
+  maxMobile,
+} = Astro.props;
+const id = `faq-${titulo
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '-')}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: preguntas.map((p) => ({
+    '@type': 'Question',
+    name: p.pregunta,
+    acceptedAnswer: { '@type': 'Answer', text: p.respuesta },
+  })),
+};
+---
+
+{
+  preguntas.length > 0 && (
+    <section class:list={['faq', `faq--${tono}`, `faq--m-${tonoMobile}`, { 'faq--lead': lead }]} aria-labelledby={id}>
+      <div class="container stack">
+        <header class="faq-head">
+          <h2 class="faq-title" id={id}>
+            {titulo}
+          </h2>
+          {lead && <p class="faq-lead">{lead}</p>}
+        </header>
+        <div class="items">
+          {preguntas.map((p, i) => (
+            <details class:list={['item', { 'hide-m': maxMobile !== undefined && i >= maxMobile }]} open={i === 0}>
+              <summary>
+                <span class="question">{p.pregunta}</span>
+                <span class="toggle" aria-hidden="true" />
+              </summary>
+              <p class="answer">{p.respuesta}</p>
+            </details>
+          ))}
+        </div>
+        <div class:list={['more', { 'more--button-first': botonPrimero }]}>
+          <span class="more-icon only-desktop">
+            <Icon name="whatsapp" size={22} />
+          </span>
+          <p class="more-text only-desktop">{cierre}</p>
+          <Button href={whatsapp} variant="secondary" blockMobile class="more-btn">
+            Preguntar por WhatsApp
+          </Button>
+        </div>
+      </div>
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    </section>
+  )
+}
+
+<style>
+  .faq {
+    background: var(--color-bg-soft);
+    padding-block: 40px;
+  }
+
+  .faq--m-white {
+    background: #fff;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .faq-head {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .faq-title {
+    font-weight: var(--fw-medium);
+    font-size: 24px;
+    line-height: 1.25;
+    color: var(--color-blue);
+  }
+
+  /* En mobile el detalle de tratamiento no muestra la descripción del bloque */
+  .faq-lead {
+    display: none;
+    max-width: 780px;
+    font-weight: var(--fw-light);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .item {
+    background: #fff;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-sm);
+    transition: border-color 0.2s var(--ease);
+  }
+
+  .item[open] {
+    border-color: var(--color-blue);
+    box-shadow: inset 0 0 0 0.5px var(--color-blue);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 24px 28px;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .item[open] summary {
+    padding-bottom: 14px;
+  }
+
+  .question {
+    flex: 1;
+    font-weight: var(--fw-medium);
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  /* Indicador +/− de 34 px (Figma: barras de 14 × 2 sobre círculo azul muy claro) */
+  .toggle {
+    position: relative;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-soft);
+  }
+
+  .toggle::before,
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 10px;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--color-blue);
+    transition: transform 0.2s var(--ease);
+  }
+
+  .toggle::after {
+    transform: rotate(90deg);
+  }
+
+  .item[open] .toggle::after {
+    transform: rotate(0deg);
+  }
+
+  .answer {
+    padding: 0 28px 24px;
+    font-weight: var(--fw-light);
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+
+  .more {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .more-icon {
+    display: flex;
+    color: var(--color-blue);
+  }
+
+  .more-text {
+    font-weight: var(--fw-medium);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  @media (max-width: 767px) {
+    .hide-m {
+      display: none;
+    }
+
+    .more {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .faq {
+      padding-block: 70px;
+    }
+
+    .faq--soft {
+      background: var(--color-bg-soft);
+    }
+
+    .faq--white {
+      background: #fff;
+    }
+
+    .stack {
+      gap: 16px;
+    }
+
+    .faq-title {
+      font-size: 32px;
+      line-height: 1.5;
+    }
+
+    .faq--lead .faq-title {
+      font-size: 34px;
+    }
+
+    .faq--lead .faq-lead {
+      display: block;
+    }
+
+    /* Figma deja 22 px entre la descripción y la primera pregunta */
+    .faq--lead .faq-head {
+      margin-bottom: 6px;
+    }
+
+    .more--button-first :global(.more-btn) {
+      order: -1;
+    }
+
+    .items {
+      gap: 16px;
+    }
+
+    .more {
+      padding-top: 12px;
+    }
+  }
+</style>

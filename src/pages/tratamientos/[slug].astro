@@ -1,0 +1,92 @@
+---
+// Figma › Detalle de tratamiento (168:1717 / 173:853) y su variante integral, Diseño de
+// sonrisa (307:3126). Una página por tratamiento del panel; cada bloque aparece sólo si
+// el tratamiento tiene ese contenido, así el panel puede publicar uno nuevo sin desarrollo.
+import CuestionarioBanner from '@/components/sections/CuestionarioBanner.astro';
+import FaqBlock from '@/components/sections/FaqBlock.astro';
+import ReelsSection from '@/components/sections/ReelsSection.astro';
+import DetalleConsiste from '@/components/tratamiento/DetalleConsiste.astro';
+import DetalleCta from '@/components/tratamiento/DetalleCta.astro';
+import DetalleCuidados from '@/components/tratamiento/DetalleCuidados.astro';
+import DetalleHero from '@/components/tratamiento/DetalleHero.astro';
+import DetallePasos from '@/components/tratamiento/DetallePasos.astro';
+import DetalleVideo from '@/components/tratamiento/DetalleVideo.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getCategoriasCaso, getReels, getTratamientos, type Tratamiento } from '@/lib/cms';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+export async function getStaticPaths() {
+  const tratamientos = await getTratamientos();
+  return tratamientos.map((tratamiento) => ({ params: { slug: tratamiento.slug }, props: { tratamiento } }));
+}
+
+interface Props {
+  tratamiento: Tratamiento;
+}
+
+const { tratamiento } = Astro.props;
+const { detalle, nombre } = tratamiento;
+const [tratamientos, reels] = await Promise.all([getTratamientos(), getReels({ tratamiento: tratamiento.slug })]);
+const enFrase = detalle?.nombreEnFrase ?? nombre.toLowerCase();
+const categoriaCasos = getCategoriasCaso().find((c) => c.tratamiento === tratamiento.slug);
+---
+
+<BaseLayout title={nombre} description={detalle?.descripcion ?? tratamiento.resumen}>
+  <DetalleHero
+    tratamiento={tratamiento}
+    casosHref={categoriaCasos && `/casos?categoria=${categoriaCasos.slug}`}
+  />
+
+  {
+    detalle ? (
+      <>
+        {detalle.consiste.length > 0 && <DetalleConsiste consiste={detalle.consiste} paraTi={detalle.paraTi} />}
+        {detalle.pasos.length > 0 && (
+          <DetallePasos
+            titulo={detalle.integral ? `Las fases de tu ${enFrase}` : 'Cómo es el proceso'}
+            pasos={detalle.pasos}
+            tratamientos={tratamientos}
+          />
+        )}
+        <DetalleVideo video={detalle.video} descripcion={detalle.videoDescripcion} tratamiento={enFrase} />
+        {detalle.cuidados.length > 0 && <DetalleCuidados cuidados={detalle.cuidados} />}
+        <ReelsSection
+          variante="tratamiento"
+          reels={reels}
+          tratamientos={tratamientos}
+          titulo={detalle.integral ? `Consejos para tu ${enFrase}` : 'Consejos para este tratamiento'}
+          descripcion={detalle.reelsDescripcion ?? `Reels de nuestro Instagram sobre ${enFrase}.`}
+        />
+        <FaqBlock
+          titulo={`Preguntas sobre ${detalle.integral ? 'el ' : ''}${enFrase}`}
+          lead="Las dudas más frecuentes de este tratamiento. Cada sección del sitio cierra con sus propias preguntas, así no tienes que ir a buscarlas a otra página."
+          preguntas={detalle.preguntas}
+          cierre="¿Tu duda no está aquí? Escríbenos"
+          botonPrimero
+          tonoMobile="white"
+          whatsapp={whatsappUrl({ tratamiento: nombre })}
+          maxMobile={2}
+        />
+      </>
+    ) : (
+      // Aún sin contenido de detalle: se ofrece orientación mientras la clínica lo entrega.
+      <div class="sin-detalle">
+        <CuestionarioBanner />
+      </div>
+    )
+  }
+
+  <DetalleCta nombre={nombre} enFrase={enFrase} />
+</BaseLayout>
+
+<style>
+  .sin-detalle {
+    padding-top: 48px;
+  }
+
+  @media (min-width: 1024px) {
+    .sin-detalle {
+      padding-top: 56px;
+    }
+  }
+</style>

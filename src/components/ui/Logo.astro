@@ -1,0 +1,17 @@
+---
+import LogotipoAzul from '@/assets/brand/logotipo-azul.svg';
+import LogotipoBlanco from '@/assets/brand/logotipo-blanco.svg';
+
+interface Props {
+  variant?: 'azul' | 'blanco';
+  /** Ancho en px; el alto sale de la proporción del logotipo (150 × 46.71). */
+  width: number;
+  class?: string;
+}
+
+const { variant = 'azul', width, class: className } = Astro.props;
+const Svg = variant === 'azul' ? LogotipoAzul : LogotipoBlanco;
+const height = Math.round(width * (46.714 / 150) * 100) / 100;
+---
+
+<Svg width={width} height={height} class={className} role="img" aria-label="Inspira Estudio Dental" />

@@ -1,0 +1,148 @@
+---
+// Figma › Cómo es el proceso (EP-15) y, en los tratamientos integrales, Las fases del
+// tratamiento (EP-20). Una fase puede llevar al tratamiento propio que la compone (US-10).
+import Icon from '@/components/ui/Icon.astro';
+import type { Paso, Tratamiento } from '@/lib/cms';
+
+interface Props {
+  titulo: string;
+  pasos: Paso[];
+  tratamientos: Tratamiento[];
+}
+
+const { titulo, pasos, tratamientos } = Astro.props;
+const existe = (slug?: string) => (slug ? tratamientos.some((t) => t.slug === slug) : false);
+---
+
+<section class="pasos-sec" aria-labelledby="pasos-title">
+  <div class="container stack">
+    <h2 class="trat-title" id="pasos-title">{titulo}</h2>
+    <ol class="pasos">
+      {
+        pasos.map((paso, i) => (
+          <li class="paso">
+            <span class="num" aria-hidden="true">
+              {i + 1}
+            </span>
+            <div class="body">
+              <h3>{paso.titulo}</h3>
+              <p>{paso.descripcion}</p>
+              {existe(paso.tratamiento) && (
+                <a class="link" href={`/tratamientos/${paso.tratamiento}`}>
+                  Ver tratamiento <Icon name="flecha" size={16} />
+                </a>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .pasos-sec {
+    padding-bottom: 44px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .pasos {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .paso {
+    display: flex;
+    gap: 14px;
+  }
+
+  .num {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-blue);
+    color: #fff;
+    font-weight: var(--fw-medium);
+    font-size: 15px;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  h3 {
+    font-weight: var(--fw-medium);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  .body p {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+    font-weight: var(--fw-medium);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .link:hover {
+    text-decoration: underline;
+  }
+
+  @media (min-width: 1024px) {
+    .pasos-sec {
+      padding-block: 10px 80px;
+    }
+
+    .stack {
+      gap: 36px;
+    }
+
+    .pasos {
+      flex-direction: row;
+      gap: 24px;
+    }
+
+    .paso {
+      flex: 1 1 0;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .num {
+      width: 44px;
+      height: 44px;
+      font-size: 17px;
+    }
+
+    .body {
+      gap: 12px;
+    }
+
+    h3 {
+      font-size: 19px;
+    }
+  }
+</style>

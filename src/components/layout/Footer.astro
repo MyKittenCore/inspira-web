@@ -1,0 +1,214 @@
+---
+// Figma › UI / Footer (desktop, azul) y Footer mobile (oscuro, solo marca y redes:
+// en mobile los datos de contacto ya están en el bloque "Dónde estamos").
+import Icon from '@/components/ui/Icon.astro';
+import Logo from '@/components/ui/Logo.astro';
+import { clinic } from '@/lib/site';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-blue">
+  <div class="container">
+    <div class="cols">
+      <div class="col-brand">
+        <Logo variant="blanco" width={200} class="footer-logo" />
+        <p class="slogan">{clinic.slogan}</p>
+        <ul class="social" aria-label="Redes sociales">
+          <li>
+            <a href={clinic.social.instagram} target="_blank" rel="noopener" aria-label="Instagram">
+              <Icon name="instagram" size={24} />
+            </a>
+          </li>
+          <li>
+            <a href={clinic.social.facebook} target="_blank" rel="noopener" aria-label="Facebook">
+              <Icon name="facebook" size={24} />
+            </a>
+          </li>
+          <li>
+            <a href={whatsappUrl()} target="_blank" rel="noopener" aria-label="WhatsApp">
+              <Icon name="whatsapp" size={24} />
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="col-info">
+        <p class="col-title">Contacto</p>
+        <a class="row" href={`tel:${clinic.phone.tel}`}>
+          <Icon name="telefono" size={18} />
+          <span>{clinic.phone.display}</span>
+        </a>
+        <a class="row" href={`mailto:${clinic.email}`}>
+          <Icon name="correo" size={18} />
+          <span>{clinic.email}</span>
+        </a>
+        <p class="row">
+          <Icon name="horario" size={18} />
+          <span>{clinic.hours.short[0]}<br />{clinic.hours.short[1]}</span>
+        </p>
+      </div>
+
+      <div class="col-info">
+        <p class="col-title">Ubicación</p>
+        <p class="row">
+          <Icon name="ubicacion" size={18} />
+          <span>{clinic.address.street}<br />{clinic.address.neighborhood}<br />{clinic.address.city}</span>
+        </p>
+        <a class="row" href={clinic.maps.url} target="_blank" rel="noopener">
+          <Icon name="flecha" size={18} />
+          <span>Ver en Google Maps</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="legal">
+      <p>© {year} {clinic.name}<span class="only-mobile"> · <a href="/aviso-de-privacidad">Aviso de privacidad</a></span></p>
+      <p class="legal-links only-desktop">
+        <a href="/aviso-de-privacidad">Aviso de privacidad</a>
+        <a href="/terminos-de-uso">Términos de uso</a>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--color-ink);
+    color: #fff;
+    padding: 40px 0 32px;
+  }
+
+  .col-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .col-brand :global(.footer-logo) {
+    width: 150px;
+    height: auto;
+  }
+
+  .slogan {
+    font-weight: var(--fw-light);
+    font-size: 13px;
+    color: var(--color-light-blue);
+  }
+
+  .social {
+    display: flex;
+    gap: 14px;
+    color: var(--color-light-blue);
+  }
+
+  .social a {
+    display: block;
+    transition: opacity 0.2s var(--ease);
+  }
+
+  .social a:hover {
+    opacity: 0.75;
+  }
+
+  .social :global(.icon) {
+    width: 22px;
+    height: 22px;
+  }
+
+  .col-info {
+    display: none;
+  }
+
+  .legal {
+    margin-top: 20px;
+    font-weight: var(--fw-light);
+    font-size: 11px;
+    color: var(--color-muted);
+  }
+
+  .legal a:hover {
+    text-decoration: underline;
+  }
+
+  @media (min-width: 768px) {
+    .site-footer {
+      background: var(--color-blue);
+      padding: 64px 0 36px;
+    }
+
+    .cols {
+      display: flex;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .col-brand :global(.footer-logo) {
+      width: 200px;
+    }
+
+    .slogan {
+      font-size: 15px;
+    }
+
+    .social :global(.icon) {
+      width: 24px;
+      height: 24px;
+    }
+
+    .col-info {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .col-title {
+      font-weight: var(--fw-medium);
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: var(--color-light-blue);
+    }
+
+    .row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: var(--fw-light);
+      font-size: 14px;
+    }
+
+    .row :global(.icon) {
+      margin-top: 2px;
+    }
+
+    a.row:hover span {
+      text-decoration: underline;
+    }
+
+    .legal {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 44px;
+      padding-top: 26px;
+      font-size: 12px;
+      color: var(--color-contrast-blue);
+    }
+
+    .legal-links {
+      display: flex;
+      gap: 26px;
+    }
+  }
+
+  /* El pie mobile de Figma es oscuro; entre 768 y 1023 ya se usa el azul de desktop. */
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .legal .only-mobile {
+      display: none;
+    }
+
+    .legal-links.only-desktop {
+      display: flex !important;
+    }
+  }
+</style>

@@ -1,0 +1,184 @@
+---
+// Figma › Hero (EP-01, EP-02). Desktop: foto completa con panel translúcido a la
+// izquierda. Mobile: foto a sangre con degradado azul y el texto abajo, en blanco.
+import { Image } from 'astro:assets';
+import Button from '@/components/ui/Button.astro';
+import heroImg from '@/assets/img/hero-consultorio.jpg';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <Image
+    src={heroImg}
+    alt="Especialistas de Inspira atendiendo a una paciente en el consultorio"
+    widths={[480, 768, 1080, 1440, 1920, 2400]}
+    sizes="100vw"
+    loading="eager"
+    fetchpriority="high"
+    class="hero-img"
+  />
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="container hero-inner">
+    <div class="panel">
+      <p class="hero-eyebrow">
+        <span class="only-desktop">Estudio dental · Col. del Valle</span>
+        <span class="only-mobile">Inspira Estudio Dental · Col. del Valle</span>
+      </p>
+      <h1 id="hero-title">Inspira una nueva forma de cuidar tu salud y tu sonrisa</h1>
+      <p class="hero-text">
+        En Inspira Estudio Dental combinamos atención cercana, diagnóstico preciso y tecnología para cuidar de ti.
+      </p>
+      <div class="hero-actions">
+        <Button href="/tratamientos" class="only-desktop">Conocer tratamientos</Button>
+        <Button href="/tratamientos" variant="white" class="only-mobile hero-cta-m">Conocer tratamientos</Button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: 640px;
+    overflow: hidden;
+  }
+
+  .hero :global(.hero-img) {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% center;
+  }
+
+  .hero-shade {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    height: 430px;
+    background: linear-gradient(
+      180deg,
+      rgb(39 54 173 / 0) 0%,
+      rgb(39 54 173 / 0.62) 28%,
+      rgb(39 54 173 / 0.9) 55%,
+      rgb(39 54 173 / 0.96) 100%
+    );
+  }
+
+  .hero-inner {
+    padding-block: 40px 28px;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 560px;
+    color: #fff;
+  }
+
+  .hero-eyebrow {
+    font-weight: var(--fw-semibold);
+    font-size: 10px;
+    line-height: 1.5;
+    letter-spacing: 2.5px;
+  }
+
+  h1 {
+    font-weight: var(--fw-semibold);
+    font-size: 30px;
+    line-height: 1.2;
+    text-shadow: 0 2px 12px rgb(13 20 77 / 0.35);
+  }
+
+  .hero-text {
+    font-weight: var(--fw-light);
+    font-size: 15px;
+    line-height: 1.65;
+    opacity: 0.92;
+  }
+
+  .hero-actions {
+    margin-top: 6px;
+  }
+
+  .hero-actions :global(.hero-cta-m) {
+    display: flex;
+    width: 100%;
+    filter: drop-shadow(0 6px 9px rgb(13 20 77 / 0.25));
+  }
+
+  @media (min-width: 768px) {
+    .hero-actions :global(.hero-cta-m) {
+      display: inline-flex;
+      width: auto;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .hero {
+      align-items: stretch;
+      min-height: 620px;
+    }
+
+    .hero :global(.hero-img) {
+      object-position: center;
+    }
+
+    .hero-shade {
+      display: none;
+    }
+
+    .hero-inner {
+      padding-block: 80px;
+    }
+
+    .panel {
+      gap: 24px;
+      width: 648px;
+      max-width: none;
+      margin-left: 36px;
+      padding: 44px;
+      color: var(--color-ink);
+      background: rgb(255 255 255 / 0.86);
+      backdrop-filter: blur(9px);
+      -webkit-backdrop-filter: blur(9px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-hero-panel);
+    }
+
+    .hero-eyebrow {
+      font-weight: var(--fw-medium);
+      font-size: 12px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--color-blue);
+    }
+
+    h1 {
+      font-size: 46px;
+      line-height: 1.15;
+      color: var(--color-blue);
+      text-shadow: none;
+    }
+
+    .hero-text {
+      width: 560px;
+      font-size: 17px;
+      line-height: 1.7;
+      opacity: 1;
+    }
+
+    .hero-actions {
+      margin-top: 0;
+      padding-top: 12px;
+    }
+  }
+</style>

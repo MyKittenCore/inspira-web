@@ -1,0 +1,73 @@
+---
+// Figma › Vídeo del proceso (EP-16). Centrado en desktop, alineado a la izquierda en mobile.
+import VideoPlayer from '@/components/ui/VideoPlayer.astro';
+import type { Video } from '@/lib/cms';
+
+interface Props {
+  video?: Video;
+  descripcion?: string;
+  tratamiento: string;
+}
+
+const { video, descripcion, tratamiento } = Astro.props;
+---
+
+<section class="video-sec" aria-labelledby="video-title">
+  <div class="container stack">
+    <header class="head">
+      <p class="eyebrow only-desktop">El proceso en vídeo</p>
+      <h2 class="trat-title" id="video-title">Te lo explicamos en dos minutos</h2>
+      <p class="text">
+        <span class="only-desktop">{descripcion}</span>
+        <span class="only-mobile">Vídeo producido por la clínica. Se reproduce aquí mismo, sin salir del sitio.</span>
+      </p>
+    </header>
+    <VideoPlayer video={video} title={`Cómo es el tratamiento de ${tratamiento}`} />
+  </div>
+</section>
+
+<style>
+  .video-sec {
+    padding-block: 44px;
+    background: var(--color-bg-soft);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .text {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .video-sec {
+      padding-block: 80px;
+    }
+
+    .stack {
+      gap: 30px;
+    }
+
+    .head {
+      align-items: center;
+      text-align: center;
+    }
+
+    .text {
+      max-width: 720px;
+      font-size: 16px;
+    }
+  }
+</style>

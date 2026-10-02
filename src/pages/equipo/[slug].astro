@@ -1,0 +1,378 @@
+---
+// Figma › Perfil de odontólogo — Desktop (27:1358, 424:2563, 424:2594) y Mobile (30:803).
+// Trayectoria, especialidad y cédula (EP-10), con regreso al equipo y agenda directa.
+import { Image } from 'astro:assets';
+import TratamientoCard from '@/components/cards/TratamientoCard.astro';
+import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getOdontologos, getTratamientos, type Odontologo } from '@/lib/cms';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+export async function getStaticPaths() {
+  const odontologos = await getOdontologos();
+  return odontologos.map((odontologo) => ({ params: { slug: odontologo.slug }, props: { odontologo } }));
+}
+
+interface Props {
+  odontologo: Odontologo;
+}
+
+const { odontologo: o } = Astro.props;
+const tratamientos = (await getTratamientos()).filter((t) => o.tratamientos.includes(t.slug));
+const datos = [
+  { etiqueta: 'Cédula profesional', valor: o.cedula },
+  { etiqueta: 'Cédula de especialidad', valor: o.cedulaEspecialidad },
+  { etiqueta: 'Universidad', valor: o.universidad },
+  { etiqueta: 'Años de experiencia', etiquetaMobile: 'Experiencia', valor: o.experiencia },
+].filter((d) => d.valor);
+
+const persona = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: o.nombre,
+  jobTitle: o.titulo,
+  worksFor: { '@type': 'Dentist', name: 'Inspira Estudio Dental' },
+  ...(o.universidad && { alumniOf: o.universidad }),
+};
+---
+
+<BaseLayout title={o.nombre} description={`${o.titulo}. Cédula profesional ${o.cedula}. Agenda con ${o.tratamientoCorto} en Inspira Estudio Dental.`}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(persona)} />
+
+  <section class="perfil" aria-labelledby="perfil-title">
+    <div class="container layout">
+      <a class="volver" href="/equipo">
+        <Icon name="flecha" size={14} class="volver-icon" /> Volver al equipo
+      </a>
+
+      <div class="foto">
+        {
+          o.foto ? (
+            <Image
+              src={o.foto.src}
+              alt={o.foto.alt}
+              width={o.foto.width ?? 880}
+              height={o.foto.height ?? 1040}
+              widths={[440, 880]}
+              sizes="(min-width: 1024px) 440px, 100vw"
+              loading="eager"
+            />
+          ) : (
+            <span>Retrato profesional</span>
+          )
+        }
+      </div>
+
+      <div class="info">
+        <h1 id="perfil-title">{o.nombre}</h1>
+        <p class="titulo">{o.titulo}</p>
+        <dl class="datos">
+          {
+            datos.map((d) => (
+              <div class="dato">
+                <dt>
+                  {d.etiquetaMobile ? (
+                    <>
+                      <span class="only-desktop">{d.etiqueta}</span>
+                      <span class="only-mobile">{d.etiquetaMobile}</span>
+                    </>
+                  ) : (
+                    d.etiqueta
+                  )}
+                </dt>
+                <dd>{d.valor}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        {
+          o.trayectoria.length > 0 &&
+            (o.trayectoriaEnLista ? (
+              <ul class="trayectoria trayectoria--lista">
+                {o.trayectoria.map((t) => (
+                  <li>{t}</li>
+                ))}
+              </ul>
+            ) : (
+              <div class="trayectoria">
+                {o.trayectoria.map((t) => (
+                  <p>{t}</p>
+                ))}
+              </div>
+            ))
+        }
+        <div class="cta">
+          <Button href={whatsappUrl({ odontologo: o.tratamientoCorto })} icon="whatsapp" blockMobile>
+            Agendar con {o.tratamientoCorto}
+          </Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {
+    tratamientos.length > 0 && (
+      <section class="realiza" aria-labelledby="realiza-title">
+        <div class="container stack">
+          <h2 class="realiza-title" id="realiza-title">
+            Tratamientos que realiza
+          </h2>
+          <ul class="grid">
+            {tratamientos.map((t) => (
+              <li>
+                <TratamientoCard tratamiento={t} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .perfil {
+    padding-block: 32px 36px;
+    background: var(--color-bg-soft);
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .volver {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    align-self: flex-start;
+    font-weight: var(--fw-medium);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-contrast-blue);
+  }
+
+  .volver :global(.volver-icon) {
+    width: 13px;
+    height: 13px;
+    transform: rotate(180deg);
+  }
+
+  .volver:hover {
+    color: var(--color-blue);
+  }
+
+  .foto {
+    display: grid;
+    place-items: center;
+    height: 280px;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--color-contrast-blue);
+    color: #fff;
+    font-weight: var(--fw-light);
+    font-size: 12px;
+  }
+
+  .foto :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  h1 {
+    font-weight: var(--fw-semibold);
+    font-size: 30px;
+    line-height: 1.2;
+    color: var(--color-blue);
+  }
+
+  .titulo {
+    font-weight: var(--fw-medium);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  .datos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: #fff;
+    line-height: 1.5;
+  }
+
+  .dato {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  dt {
+    font-weight: var(--fw-medium);
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--color-contrast-blue);
+  }
+
+  dd {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+
+  .trayectoria {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-weight: var(--fw-light);
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--color-ink);
+  }
+
+  .trayectoria--lista li {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .trayectoria--lista li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+  }
+
+  .realiza {
+    padding-block: 40px;
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .realiza-title {
+    font-weight: var(--fw-medium);
+    font-size: 26px;
+    line-height: 1.4;
+    color: var(--color-blue);
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+  }
+
+  .grid li > :global(*) {
+    height: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .perfil {
+      padding-block: 72px;
+    }
+
+    /* Desktop: foto a la izquierda; a la derecha la columna de datos con el enlace de regreso arriba */
+    .layout {
+      display: grid;
+      grid-template-columns: 440px 700px;
+      grid-template-rows: auto 1fr;
+      column-gap: 60px;
+      row-gap: 18px;
+    }
+
+    .foto {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      height: 520px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+    }
+
+    .volver {
+      grid-column: 2;
+      grid-row: 1;
+      font-size: 13px;
+    }
+
+    .volver :global(.volver-icon) {
+      width: 14px;
+      height: 14px;
+    }
+
+    .info {
+      grid-column: 2;
+      grid-row: 2;
+      gap: 18px;
+    }
+
+    h1 {
+      font-size: 44px;
+      line-height: 1.5;
+    }
+
+    .titulo {
+      font-size: 20px;
+    }
+
+    .datos {
+      gap: 8px;
+      padding: 20px 24px;
+    }
+
+    .dato {
+      flex-direction: row;
+      gap: 14px;
+    }
+
+    dt {
+      flex: 0 0 200px;
+      font-size: 14px;
+      letter-spacing: 0;
+      color: var(--color-muted);
+    }
+
+    .trayectoria {
+      font-size: 16px;
+    }
+
+    .cta {
+      padding-top: 8px;
+    }
+
+    .realiza {
+      padding-block: 80px;
+    }
+
+    .stack {
+      gap: 40px;
+    }
+
+    .realiza-title {
+      font-size: 32px;
+      line-height: 1.5;
+    }
+
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

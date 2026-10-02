@@ -1,0 +1,193 @@
+---
+// Figma › UI / Card · Antes y después (vistas Antes, Centro y Después). El control
+// se arrastra para comparar; con teclado, flechas izquierda/derecha.
+import { Image } from 'astro:assets';
+import IsotipoBadge from '@/components/ui/IsotipoBadge.astro';
+import type { Caso, Imagen } from '@/lib/cms';
+
+interface Props {
+  caso: Caso;
+  class?: string;
+}
+
+const { caso, class: className } = Astro.props;
+const views: { key: 'antes' | 'despues'; label: string; img?: Imagen }[] = [
+  { key: 'despues', label: 'Después', img: caso.despues },
+  { key: 'antes', label: 'Antes', img: caso.antes },
+];
+---
+
+<article class:list={['card-caso', className]}>
+  <div class="compare" style="--pos: 50%" data-compare>
+    {
+      views.map((v) => (
+        <div class:list={['view', `view--${v.key}`]}>
+          {v.img && (
+            <Image
+              src={v.img.src}
+              alt={v.img.alt}
+              width={v.img.width ?? 1256}
+              height={v.img.height ?? 560}
+              widths={[640, 1256]}
+              sizes="(min-width: 1024px) 628px, 100vw"
+            />
+          )}
+          <span class="view-label">
+            {v.label}
+            {!v.img && <small>Fotografía del caso</small>}
+          </span>
+        </div>
+      ))
+    }
+    <div class="divider" aria-hidden="true">
+      <IsotipoBadge size={56} class="handle" />
+    </div>
+    <input
+      class="range"
+      type="range"
+      min="0"
+      max="100"
+      value="50"
+      aria-label={`Comparar antes y después: ${caso.titulo}`}
+    />
+  </div>
+  <div class="body">
+    <h3 class="title-caso">{caso.titulo}</h3>
+    <p class="consent">Publicado con consentimiento informado del paciente.</p>
+  </div>
+</article>
+
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>('[data-compare]')) {
+    const range = el.querySelector<HTMLInputElement>('.range');
+    range?.addEventListener('input', () => el.style.setProperty('--pos', `${range.value}%`));
+  }
+</script>
+
+<style>
+  .card-caso {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 22px;
+    background: #fff;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-sm);
+  }
+
+  .compare {
+    position: relative;
+    height: 280px;
+    overflow: hidden;
+    user-select: none;
+    touch-action: pan-y;
+  }
+
+  .view {
+    position: absolute;
+    inset: 0;
+    color: #fff;
+  }
+
+  .view :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .view--despues {
+    background: var(--gradient-after);
+  }
+
+  .view--antes {
+    background: var(--gradient-before);
+    clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+  }
+
+  .view-label {
+    position: absolute;
+    top: calc(50% - 10.5px);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-weight: var(--fw-medium);
+    font-size: 15px;
+    line-height: 1.4;
+    letter-spacing: 0.5px;
+    opacity: 0.85;
+    text-shadow: 0 1px 4px rgb(13 20 77 / 0.25);
+  }
+
+  .view-label small {
+    font-weight: var(--fw-light);
+    font-size: 11px;
+    opacity: 0.82;
+  }
+
+  .view--antes .view-label {
+    left: 22px;
+  }
+
+  .view--despues .view-label {
+    right: 22px;
+    align-items: flex-end;
+  }
+
+  .divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--pos);
+    width: 3px;
+    margin-left: -1.5px;
+    background: #fff;
+    box-shadow: 0 0 6px rgb(13 20 77 / 0.25);
+    pointer-events: none;
+  }
+
+  .divider :global(.handle) {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    border: 3px solid #fff;
+    box-shadow: 0 4px 14px rgb(13 20 77 / 0.35);
+  }
+
+  /* El input cubre todo el comparador: arrastre con mouse/touch y teclado accesible. */
+  .range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .compare:has(.range:focus-visible) .divider :global(.handle) {
+    outline: 2px solid var(--color-light-blue);
+    outline-offset: 2px;
+  }
+
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px 26px 0;
+  }
+
+  .title-caso {
+    font-weight: var(--fw-medium);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .consent {
+    font-weight: var(--fw-light);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+</style>

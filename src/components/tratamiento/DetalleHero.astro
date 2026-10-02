@@ -1,0 +1,198 @@
+---
+// Figma › Hero del tratamiento (EP-15). Ruta, nombre, descripción, datos rápidos y la
+// primera salida a WhatsApp; a la derecha el icono de la especialidad en un círculo.
+import Button from '@/components/ui/Button.astro';
+import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
+import Icon from '@/components/ui/Icon.astro';
+import type { Tratamiento } from '@/lib/cms';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+interface Props {
+  tratamiento: Tratamiento;
+  /** Enlace a los casos de antes y después de este tratamiento (US-10), si tiene categoría. */
+  casosHref?: string;
+}
+
+const { tratamiento, casosHref } = Astro.props;
+const { detalle } = tratamiento;
+---
+
+<section class="hero-trat" aria-labelledby="trat-title">
+  <div class="container layout">
+    <div class="copy">
+      <nav aria-label="Ruta de navegación">
+        <ol class="ruta">
+          <li><a href="/tratamientos">Tratamientos</a></li>
+          <li aria-hidden="true"><Icon name="flecha" size={12} /></li>
+          <li aria-current="page">{detalle?.etiquetaRuta ?? tratamiento.nombre}</li>
+        </ol>
+      </nav>
+      <EspecialidadIcon name={tratamiento.icono} size={96} class="icon-m only-mobile" />
+      <h1 id="trat-title">{tratamiento.nombre}</h1>
+      <p class="descripcion">{detalle?.descripcion ?? tratamiento.resumen}</p>
+      {
+        detalle && detalle.datos.length > 0 && (
+          <dl class="datos">
+            {detalle.datos.map((d) => (
+              <div class="dato">
+                <dt>{d.etiqueta}</dt>
+                <dd>{d.valor}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+      <div class="cta">
+        <Button href={whatsappUrl({ tratamiento: tratamiento.nombre })} icon="whatsapp" blockMobile>
+          Agendar por WhatsApp
+        </Button>
+        {
+          casosHref && (
+            <Button href={casosHref} variant="secondary" blockMobile>
+              Ver casos antes y después
+            </Button>
+          )
+        }
+      </div>
+    </div>
+    <div class="circle only-desktop" aria-hidden="true">
+      <EspecialidadIcon name={tratamiento.icono} size={170} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-trat {
+    padding-block: 36px;
+    background: var(--color-bg-soft);
+  }
+
+  .layout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+  }
+
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 640px;
+  }
+
+  .ruta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: var(--fw-medium);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-blue);
+  }
+
+  .ruta a,
+  .ruta :global(.icon) {
+    color: var(--color-contrast-blue);
+  }
+
+  .ruta a:hover {
+    text-decoration: underline;
+  }
+
+  .copy :global(.icon-m) {
+    margin: -6px 0 -10px -10px;
+  }
+
+  h1 {
+    font-weight: var(--fw-semibold);
+    font-size: 36px;
+    line-height: 1.15;
+    color: var(--color-blue);
+  }
+
+  .descripcion {
+    font-weight: var(--fw-light);
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--color-ink);
+  }
+
+  .datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dato {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 100px;
+    padding: 12px 10px;
+    border-radius: 10px;
+    background: #fff;
+    font-weight: var(--fw-medium);
+    line-height: 1.5;
+  }
+
+  dt {
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--color-contrast-blue);
+  }
+
+  dd {
+    font-size: 14px;
+    color: var(--color-blue);
+  }
+
+  .cta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .circle {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 320px;
+    height: 320px;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-trat {
+      padding-block: 64px;
+    }
+
+    h1 {
+      font-size: 52px;
+    }
+
+    .descripcion {
+      font-size: 18px;
+    }
+
+    .datos {
+      flex-wrap: nowrap;
+      gap: 12px;
+    }
+
+    .dato {
+      flex: 0 0 auto;
+      min-width: 0;
+      padding: 12px 18px;
+      white-space: nowrap;
+    }
+
+    .cta {
+      flex-direction: row;
+      gap: 14px;
+      padding-top: 8px;
+    }
+  }
+</style>

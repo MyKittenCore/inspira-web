@@ -1,0 +1,160 @@
+---
+// Figma › Inspira en cifras (B-04).
+import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
+import type { Cifra } from '@/lib/cms';
+
+interface Props {
+  cifras: Cifra[];
+}
+
+const { cifras } = Astro.props;
+---
+
+<section class="section cifras" aria-labelledby="cifras-title">
+  <div class="container">
+    <div class="block">
+      <div class="intro">
+        <p class="eyebrow">Inspira en cifras</p>
+        <h2 class="cifras-title" id="cifras-title">Experiencia que te da confianza</h2>
+        <p class="cifras-lead">Más de una década atendiendo sonrisas.</p>
+      </div>
+      <ul class="stats">
+        {
+          cifras.map((c, i) => (
+            <>
+              {i > 0 && <li class="separator" aria-hidden="true" />}
+              <li class="stat">
+                <EspecialidadIcon name={c.icono} size={46} class="stat-icon" />
+                <strong class="stat-value">{c.valor}</strong>
+                <span class="stat-label">{c.etiqueta}</span>
+              </li>
+            </>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cifras-title {
+    font-weight: var(--fw-medium);
+    font-size: 26px;
+    line-height: 1.25;
+    color: var(--color-blue);
+  }
+
+  .cifras-lead {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .stats {
+    display: flex;
+    align-items: center;
+    margin-top: 18px;
+    padding: 24px 10px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-soft);
+  }
+
+  .stat {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .separator {
+    flex-shrink: 0;
+    width: 1px;
+    height: 92px;
+    background: var(--color-separator-soft);
+  }
+
+  .stat :global(.stat-icon) {
+    width: 40px;
+    height: 40px;
+  }
+
+  .stat-value {
+    font-weight: var(--fw-semibold);
+    font-size: 38px;
+    line-height: 1.05;
+    color: var(--color-blue);
+  }
+
+  .stat-label {
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--color-muted);
+  }
+
+  @media (min-width: 1024px) {
+    .cifras {
+      padding-block: 80px;
+    }
+
+    .block {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 48px 56px;
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-soft);
+    }
+
+    .intro {
+      max-width: 420px;
+    }
+
+    .cifras-title {
+      font-size: 34px;
+    }
+
+    .cifras-lead {
+      font-size: 15px;
+    }
+
+    .stats {
+      gap: 52px;
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+
+    .stat {
+      flex: 0 0 168px;
+      gap: 6px;
+    }
+
+    .separator {
+      height: 96px;
+    }
+
+    .stat :global(.stat-icon) {
+      width: 46px;
+      height: 46px;
+    }
+
+    .stat-value {
+      font-size: 58px;
+    }
+
+    .stat-label {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+  }
+</style>
