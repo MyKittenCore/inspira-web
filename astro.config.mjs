@@ -18,6 +18,17 @@ export default defineConfig({
     schema: {
       STRAPI_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       STRAPI_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Reseñas reales de Google Maps (Places API New), leídas en build (EP-09).
+      GOOGLE_PLACES_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GOOGLE_PLACE_ID: envField.string({
+        context: 'server',
+        access: 'public',
+        optional: true,
+        default: 'ChIJZ807BgT_0YUR3SrdPkclBCM',
+      }),
+      // Base de los vídeos del sitio (CloudFront). Los .mp4 no van en git; sin esta
+      // variable se sirven desde public/videos/, que sólo existe en desarrollo.
+      PUBLIC_MEDIA_URL: envField.string({ context: 'client', access: 'public', optional: true, default: '/videos' }),
     },
   },
 });

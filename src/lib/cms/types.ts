@@ -147,6 +147,14 @@ export interface Resena {
   autor: string;
   texto: string;
   estrellas: number;
+  /** Perfil de Google del autor: atribución obligatoria de la API de Places. */
+  autorUrl?: string;
+  /** Fecha relativa tal como la da Google, p. ej. "hace 2 semanas". */
+  fecha?: string;
+  /** Fecha ISO de publicación, para ordenar por las más recientes. */
+  publicadaEn?: string;
+  /** Enlace a la reseña en Google Maps. */
+  url?: string;
 }
 
 export interface Cifra {

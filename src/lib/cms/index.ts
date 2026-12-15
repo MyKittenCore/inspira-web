@@ -9,7 +9,8 @@ import {
   fetchTratamientos,
   strapiEnabled,
 } from './strapi';
-import type { Odontologo, PreguntaFrecuente, Reel, SeccionFaq, Tratamiento } from './types';
+import { fetchGoogleReviews, googleReviewsEnabled } from './google';
+import type { Odontologo, PreguntaFrecuente, Reel, Resena, SeccionFaq, Tratamiento } from './types';
 
 export type * from './types';
 
@@ -82,10 +83,25 @@ export async function getPreguntasFrecuentes(seccion: SeccionFaq) {
   return all.filter((p) => p.seccion === seccion).sort((a, b) => a.orden - b.orden);
 }
 
-// Pendiente: leer las reseñas de Google Places en build (EP-09). Mientras tanto se
-// usan los textos de ejemplo de la propuesta.
+let resenasCache: Promise<Resena[]> | undefined;
+
+/**
+ * Reseñas de Google Maps, las más recientes primero. Sin API key, o si Google falla,
+ * el build no se detiene: se usan los textos de ejemplo y queda un aviso en el log.
+ */
 export async function getResenas() {
-  return seed.resenas;
+  resenasCache ??= (async () => {
+    if (!googleReviewsEnabled) return seed.resenas;
+    try {
+      const resenas = await fetchGoogleReviews();
+      if (resenas.length) return resenas;
+      console.warn('[reseñas] Google no devolvió reseñas con texto; se usan las guardadas en el sitio.');
+    } catch (error) {
+      console.warn(`[reseñas] No se pudieron leer de Google; se usan las guardadas en el sitio. ${error}`);
+    }
+    return seed.resenas;
+  })();
+  return resenasCache;
 }
 
 export function getContenidoInicio() {

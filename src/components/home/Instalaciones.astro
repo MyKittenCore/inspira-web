@@ -1,7 +1,8 @@
 ---
-// Figma › Nuestras instalaciones (EP-05, B-05). Desktop: mosaico (vídeo grande + 4
-// fotos). Mobile: carrusel deslizable y la frase de la marca al final.
-import CarouselDots from '@/components/ui/CarouselDots.astro';
+// Figma › Nuestras instalaciones (EP-05, B-05). Galería de una diapositiva a la vez
+// (UI / Galería · Instalaciones Desktop 752:704 y Mobile 752:504): flechas que dan la
+// vuelta, contador "n / total", puntos y deslizamiento con el dedo.
+import { Image } from 'astro:assets';
 import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
 import Icon from '@/components/ui/Icon.astro';
 import type { Instalacion } from '@/lib/cms';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { instalaciones } = Astro.props;
+const total = instalaciones.length;
 const frase = 'Creamos una experiencia dental donde la tecnología, el confort y cada detalle están pensados por y para ti.';
 const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a otro nivel';
 ---
@@ -28,35 +30,103 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
       <p class="head-side only-desktop">{tecnologia}.</p>
     </header>
 
-    <div data-carousel class="carousel">
-      <ul class="tiles scroller">
-        {
-          instalaciones.map((item) => (
-            <li class:list={['tile', `tile--${item.tipo}`]}>
-              <span class="tile-type only-mobile">{item.tipo === 'video' ? 'Vídeo' : 'Foto'}</span>
-              {item.tipo === 'video' ? (
-                <span class="tile-play" aria-hidden="true">
-                  <Icon name="reproducir" size={34} />
+    <div class="gallery" data-gallery aria-roledescription="carrusel" aria-label="Instalaciones de la clínica">
+      <div class="viewport">
+        <ul class="track" data-track>
+          {
+            instalaciones.map((item, i) => (
+              <li class="slide" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${total}: ${item.titulo}`}>
+                {item.media && (
+                  <Image
+                    src={item.media.src}
+                    alt={item.media.alt}
+                    width={item.media.width ?? 1280}
+                    height={item.media.height ?? 520}
+                    widths={[700, 1280, 2560]}
+                    sizes="(min-width: 1024px) 1280px, 100vw"
+                    class="slide-img"
+                  />
+                )}
+                {item.tipo === 'video' ? (
+                  <span class="play" aria-hidden="true">
+                    <Icon name="reproducir" size={38} />
+                  </span>
+                ) : (
+                  !item.media && item.icono && <EspecialidadIcon name={item.icono} size={160} class="slide-icon" />
+                )}
+                <span class="veil" aria-hidden="true" />
+                <span class="tag">{item.tipo === 'video' ? 'Vídeo' : 'Foto'}</span>
+                <span class="count" aria-hidden="true">
+                  {i + 1} / {total}
                 </span>
-              ) : (
-                item.icono && <EspecialidadIcon name={item.icono} size={96} class="tile-icon" />
-              )}
-              <span class="tile-caption">
-                <strong>{item.titulo}</strong>
-                <span class="only-mobile">{item.subtitulo}</span>
-              </span>
-            </li>
+                <span class="caption">
+                  <strong>{item.titulo}</strong>
+                  <span>{item.subtitulo}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <button class="arrow arrow--prev" type="button" aria-label="Anterior" data-prev>
+          <Icon name="flecha" size={24} />
+        </button>
+        <button class="arrow arrow--next" type="button" aria-label="Siguiente" data-next>
+          <Icon name="flecha" size={24} />
+        </button>
+      </div>
+      <div class="dots" role="group" aria-label="Elegir diapositiva">
+        {
+          instalaciones.map((item, i) => (
+            <button
+              class:list={['dot', { 'is-active': i === 0 }]}
+              type="button"
+              aria-label={`Ir a ${item.titulo}`}
+              aria-current={i === 0 ? 'true' : undefined}
+              data-dot={i}
+            />
           ))
         }
-      </ul>
-      <div class="only-mobile">
-        <CarouselDots count={instalaciones.length} hint="Desliza para conocer la clínica" tone="light" />
       </div>
     </div>
 
     <blockquote class="quote only-mobile">{frase}</blockquote>
   </div>
 </section>
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>('[data-gallery]')) {
+    const track = gallery.querySelector<HTMLElement>('[data-track]');
+    const dots = [...gallery.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    if (!track || !dots.length) continue;
+    const total = dots.length;
+    let current = 0;
+
+    const go = (i: number) => {
+      const next = (i + total) % total;
+      track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
+    };
+
+    const sync = () => {
+      const i = Math.round(track.scrollLeft / track.clientWidth);
+      if (i === current) return;
+      current = i;
+      dots.forEach((d, n) => {
+        d.classList.toggle('is-active', n === i);
+        if (n === i) d.setAttribute('aria-current', 'true');
+        else d.removeAttribute('aria-current');
+      });
+    };
+
+    gallery.querySelector('[data-prev]')?.addEventListener('click', () => go(current - 1));
+    gallery.querySelector('[data-next]')?.addEventListener('click', () => go(current + 1));
+    dots.forEach((d, n) => d.addEventListener('click', () => go(n)));
+    track.addEventListener('scroll', sync, { passive: true });
+    gallery.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') go(current - 1);
+      if (e.key === 'ArrowRight') go(current + 1);
+    });
+  }
+</script>
 
 <style>
   .stack {
@@ -78,89 +148,186 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
     color: #fff;
   }
 
-  .carousel {
+  /* ---------- Galería ---------- */
+  .gallery {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 20px;
     margin-top: 4px;
   }
 
-  .tiles {
-    gap: 12px;
-  }
-
-  .tile {
+  .viewport {
     position: relative;
-    width: 236px;
-    height: 330px;
-    overflow: hidden;
+  }
+
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
     border-radius: 18px;
-    background: var(--gradient-reel);
   }
 
-  .tile-type {
-    position: absolute;
-    top: 14px;
-    left: 14px;
-    padding: 5px 12px 5px 10px;
-    border-radius: var(--radius-pill);
-    background: rgb(255 255 255 / 0.9);
-    color: var(--color-blue);
-    font-weight: var(--fw-medium);
-    font-size: 11px;
-    line-height: 1.3;
+  .track::-webkit-scrollbar {
+    display: none;
   }
 
-  .tile-play {
+  .slide {
+    position: relative;
+    flex: 0 0 100%;
+    height: 420px;
+    overflow: hidden;
+    scroll-snap-align: start;
+    background: linear-gradient(138deg, #9cc0e6 14.3%, #5e7fc7 85.7%);
+    color: #fff;
+  }
+
+  .slide :global(.slide-img) {
     position: absolute;
-    top: 110px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Botón de reproducir e icono: 24 px por encima del centro, como en Figma */
+  .play,
+  .slide :global(.slide-icon) {
+    position: absolute;
+    top: calc(50% - 24px);
     left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .play {
     width: 68px;
     height: 68px;
-    margin-left: -34px;
     border-radius: var(--radius-pill);
     background: #fff;
     color: var(--color-blue);
-    box-shadow: 0 6px 18px rgb(13 20 77 / 0.3);
   }
 
-  .tile-play :global(.icon) {
+  .play :global(.icon) {
     position: absolute;
-    left: 22px;
-    top: 20px;
-    width: 28px;
-    height: 28px;
+    left: 22.4px;
+    top: 20.4px;
+    width: 27.2px;
+    height: 27.2px;
   }
 
-  .tile :global(.tile-icon) {
-    position: absolute;
-    top: 92px;
-    left: 50%;
-    margin-left: -48px;
-    opacity: 0.4;
+  .slide :global(.slide-icon) {
+    width: 112px;
+    height: 112px;
   }
 
-  .tile-caption {
+  .veil {
     position: absolute;
     inset: auto 0 0;
+    height: 170px;
+    background: linear-gradient(180deg, rgb(27 38 128 / 0) 0%, rgb(27 38 128 / 0.9) 100%);
+  }
+
+  .tag,
+  .count {
+    position: absolute;
+    top: 16px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    font-weight: var(--fw-medium);
+    font-size: 12px;
+    line-height: normal;
+  }
+
+  .tag {
+    left: 16px;
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-blue);
+  }
+
+  .count {
+    right: 16px;
+    background: rgb(39 54 173 / 0.75);
+    color: #fff;
+  }
+
+  .caption {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 27px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 91px 18px 22px;
-    background: var(--gradient-caption);
+    gap: 4px;
   }
 
-  .tile-caption strong {
-    font-weight: var(--fw-medium);
-    font-size: 17px;
-    line-height: 1.3;
+  .caption strong {
+    font-weight: var(--fw-semibold);
+    font-size: 18px;
+    line-height: normal;
   }
 
-  .tile-caption span {
-    font-weight: var(--fw-light);
-    font-size: 12.5px;
-    line-height: 1.4;
+  .caption span {
+    font-size: 12px;
+    line-height: normal;
     color: var(--color-light-blue);
+  }
+
+  .arrow {
+    position: absolute;
+    top: calc(50% - 24px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.95);
+    color: var(--color-blue);
+    filter: drop-shadow(0 4px 7px rgb(13 20 77 / 0.22));
+    transform: translateY(-50%);
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .arrow:hover {
+    background: #fff;
+  }
+
+  .arrow :global(.icon) {
+    width: 18.5px;
+    height: 18.5px;
+  }
+
+  .arrow--prev {
+    left: 10px;
+  }
+
+  .arrow--prev :global(.icon) {
+    transform: rotate(180deg);
+  }
+
+  .arrow--next {
+    right: 10px;
+  }
+
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 4px;
+    background: rgb(131 217 248 / 0.55);
+    transition:
+      width 0.25s var(--ease),
+      background-color 0.25s var(--ease);
+  }
+
+  .dot.is-active {
+    width: 24px;
+    background: #fff;
   }
 
   .quote {
@@ -201,68 +368,62 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
       color: var(--color-light-blue);
     }
 
-    .carousel {
+    .gallery {
       margin-top: 0;
     }
 
-    .tiles {
-      display: grid;
-      grid-template-columns: 632fr 308fr 308fr;
-      grid-template-rows: 202px 202px;
-      gap: 16px;
-      margin: 0;
-      padding: 0;
-      overflow: visible;
+    .slide {
+      height: 520px;
+      background: linear-gradient(163deg, #9cc0e6 14.3%, #5e7fc7 85.7%);
     }
 
-    .tile {
-      width: auto;
-      height: auto;
-      border-radius: var(--radius-md);
-      background: var(--gradient-media);
+    .play {
+      width: 96px;
+      height: 96px;
     }
 
-    .tile--video {
-      grid-row: span 2;
+    .play :global(.icon) {
+      left: 30.8px;
+      top: 28.8px;
+      width: 38.4px;
+      height: 38.4px;
     }
 
-    .tile-play {
-      top: 50%;
-      width: 88px;
-      height: 88px;
-      margin: -44px 0 0 -44px;
-      box-shadow: 0 8px 24px rgb(13 20 77 / 0.3);
+    .slide :global(.slide-icon) {
+      width: 160px;
+      height: 160px;
     }
 
-    .tile-play :global(.icon) {
-      left: 29px;
-      top: 27px;
-      width: 34px;
-      height: 34px;
+    .caption {
+      left: 32px;
+      right: 32px;
+      bottom: 45px;
     }
 
-    .tile :global(.tile-icon) {
-      top: 56.66px;
-      width: 68.68px;
-      height: 68.68px;
-      margin-left: -34.34px;
-      opacity: 0.35;
+    .caption strong {
+      font-size: 28px;
     }
 
-    .tile-caption {
-      inset: auto auto 16px 16px;
-      padding: 8px 16px 8px 14px;
-      border-radius: var(--radius-pill);
-      background: #fff;
+    .caption span {
+      font-size: 15px;
     }
 
-    .tile-caption strong {
-      font-size: 13px;
-      color: var(--color-blue);
+    .arrow {
+      width: 56px;
+      height: 56px;
     }
 
-    .tile--video .tile-caption strong {
-      font-size: 14px;
+    .arrow :global(.icon) {
+      width: 23.5px;
+      height: 23.5px;
+    }
+
+    .arrow--prev {
+      left: 24px;
+    }
+
+    .arrow--next {
+      right: 24px;
     }
   }
 </style>

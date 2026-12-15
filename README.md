@@ -21,6 +21,30 @@ npm run build    # astro check + build a dist/
   `src/lib/cms/seed` (el de la propuesta en Figma), así el sitio se desarrolla sin depender del panel.
   Ver `.env.example`.
 
+## Reseñas de Google
+
+Se leen en build con Places API (New) (`src/lib/cms/google.ts`) cuando existe `GOOGLE_PLACES_API_KEY`.
+Google devuelve como máximo 5 reseñas elegidas por relevancia; el sitio las ordena de la más reciente a
+la más antigua y muestra el texto original, sin editar (RN-04), con el nombre del autor enlazado a su
+perfil (atribución obligatoria). Sin clave, o si Google responde con error, el build continúa con las
+reseñas copiadas a mano en `seed/index.ts` y deja un aviso `[reseñas]` en el log.
+
+Las reseñas sólo se actualizan cuando el sitio se reconstruye: conviene disparar el build hook de
+Netlify de forma periódica (por ejemplo, una vez al día).
+
+## Vídeos
+
+Los `.mp4` no se versionan (`.gitignore`). Los originales están en `docs/documentos-graficos/videos-inspira/`
+y el sitio los pide a `PUBLIC_MEDIA_URL` (CloudFront en producción):
+
+| Archivo publicado | Original | Dónde se usa |
+|---|---|---|
+| `hero-microscopio.mp4` | `azul-003.mp4` | Hero del inicio, desktop |
+| `hero-consulta.mp4` | `abi-001.mp4` | Hero del inicio, mobile |
+
+En desarrollo, copia esos dos archivos a `public/videos/` con los nombres publicados. Si un vídeo no
+carga, el hero se queda con su foto (el primer fotograma), sin romper la página.
+
 ## Modelo de contenido (panel)
 
 Definido en `src/lib/cms/types.ts`; el cliente de Strapi (`src/lib/cms/strapi.ts`) espera estas colecciones:

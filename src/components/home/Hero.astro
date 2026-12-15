@@ -1,40 +1,108 @@
 ---
-// Figma › Hero (EP-01, EP-02). Desktop: foto completa con panel translúcido a la
-// izquierda. Mobile: foto a sangre con degradado azul y el texto abajo, en blanco.
-import { Image } from 'astro:assets';
+// Figma › Hero (EP-01, EP-02), versión con vídeo. Desktop (682:2649): titular en
+// mayúsculas sobre el vídeo del microscopio, apoyo + "Conocer tratamientos" y botón de
+// pausa. Mobile (721:5230 + 721:5236): vídeo de consulta a sangre, titular corto y el
+// texto de apoyo debajo, sobre blanco.
+// La foto del primer fotograma se pinta de inmediato (LCP) y el vídeo entra encima en
+// cuanto puede reproducirse; sin JavaScript o con "reducir movimiento" queda la foto.
+import { getImage } from 'astro:assets';
 import Button from '@/components/ui/Button.astro';
-import heroImg from '@/assets/img/hero-consultorio.jpg';
+import posterConsulta from '@/assets/img/hero-consulta.jpg';
+import posterMicroscopio from '@/assets/img/hero-microscopio.jpg';
+import { mediaUrl } from '@/lib/site';
+
+const posterDesktop = await getImage({ src: posterMicroscopio, width: 1072, format: 'webp' });
+const posterMobile = await getImage({ src: posterConsulta, width: 832, format: 'webp' });
+const apoyo = 'En Inspira Estudio Dental combinamos atención cercana, diagnóstico preciso y tecnología para cuidar de ti.';
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <Image
-    src={heroImg}
-    alt="Especialistas de Inspira atendiendo a una paciente en el consultorio"
-    widths={[480, 768, 1080, 1440, 1920, 2400]}
-    sizes="100vw"
-    loading="eager"
-    fetchpriority="high"
-    class="hero-img"
-  />
-  <div class="hero-shade" aria-hidden="true"></div>
+<section class="hero" aria-labelledby="hero-title" data-hero>
+  <div class="media" aria-hidden="true">
+    <picture>
+      <source media="(min-width: 1024px)" srcset={posterDesktop.src} />
+      <img src={posterMobile.src} alt="" class="poster" fetchpriority="high" />
+    </picture>
+    <video
+      class="video"
+      muted
+      loop
+      playsinline
+      preload="none"
+      data-src-desktop={mediaUrl('hero-microscopio.mp4')}
+      data-src-mobile={mediaUrl('hero-consulta.mp4')}
+    ></video>
+  </div>
+  <div class="shade" aria-hidden="true"></div>
 
-  <div class="container hero-inner">
-    <div class="panel">
-      <p class="hero-eyebrow">
-        <span class="only-desktop">Estudio dental · Col. del Valle</span>
-        <span class="only-mobile">Inspira Estudio Dental · Col. del Valle</span>
-      </p>
-      <h1 id="hero-title">Inspira una nueva forma de cuidar tu salud y tu sonrisa</h1>
-      <p class="hero-text">
-        En Inspira Estudio Dental combinamos atención cercana, diagnóstico preciso y tecnología para cuidar de ti.
-      </p>
-      <div class="hero-actions">
-        <Button href="/tratamientos" class="only-desktop">Conocer tratamientos</Button>
-        <Button href="/tratamientos" variant="white" class="only-mobile hero-cta-m">Conocer tratamientos</Button>
+  <div class="container content">
+    <p class="eyebrow-hero only-mobile">Inspira Estudio Dental · Col. del Valle</p>
+    <h1 id="hero-title">
+      <span class="t1">Inspira una nueva forma</span>{' '}<span class="t2">de cuidar tu salud y tu sonrisa</span>
+    </h1>
+    <span class="rule only-desktop" aria-hidden="true"></span>
+    <div class="row">
+      <p class="apoyo only-desktop">{apoyo}</p>
+      <div class="actions">
+        <Button href="/tratamientos" variant="white" class="cta">Conocer tratamientos</Button>
+        <button class="pause" type="button" aria-label="Pausar vídeo" aria-pressed="false" hidden data-hero-pause>
+          <span></span><span></span>
+        </button>
       </div>
     </div>
   </div>
 </section>
+
+<p class="apoyo-m only-mobile">{apoyo}</p>
+
+<script>
+  for (const hero of document.querySelectorAll<HTMLElement>('[data-hero]')) {
+    const video = hero.querySelector<HTMLVideoElement>('video');
+    const pause = hero.querySelector<HTMLButtonElement>('[data-hero-pause]');
+    if (!video || !pause) continue;
+
+    const desktop = matchMedia('(min-width: 1024px)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const setPaused = (paused: boolean) => {
+      pause.setAttribute('aria-pressed', String(paused));
+      pause.setAttribute('aria-label', paused ? 'Reproducir vídeo' : 'Pausar vídeo');
+      pause.classList.toggle('is-paused', paused);
+    };
+
+    const load = () => {
+      const src = desktop.matches ? video.dataset.srcDesktop : video.dataset.srcMobile;
+      if (!src || video.getAttribute('src') === src) return;
+      hero.classList.remove('has-video');
+      video.src = src;
+      if (reduce) return setPaused(true);
+      video.play().catch(() => setPaused(true));
+    };
+
+    // Si el vídeo no existe (p. ej. falta configurar PUBLIC_MEDIA_URL) se queda la foto.
+    video.addEventListener('playing', () => {
+      hero.classList.add('has-video');
+      pause.hidden = false;
+      setPaused(false);
+    });
+    video.addEventListener('error', () => {
+      hero.classList.remove('has-video');
+      pause.hidden = true;
+    });
+
+    pause.addEventListener('click', () => {
+      if (video.paused) {
+        video.play();
+        setPaused(false);
+      } else {
+        video.pause();
+        setPaused(true);
+      }
+    });
+
+    desktop.addEventListener('change', load);
+    load();
+  }
+</script>
 
 <style>
   .hero {
@@ -42,143 +110,256 @@ import heroImg from '@/assets/img/hero-consultorio.jpg';
     isolation: isolate;
     display: flex;
     align-items: flex-end;
-    min-height: 640px;
+    min-height: 721px;
     overflow: hidden;
+    background: var(--color-blue);
   }
 
-  .hero :global(.hero-img) {
+  .media,
+  .media picture,
+  .poster,
+  .video {
     position: absolute;
     inset: 0;
-    z-index: -2;
     width: 100%;
     height: 100%;
+  }
+
+  .media {
+    z-index: -2;
+  }
+
+  .poster,
+  .video {
     object-fit: cover;
-    object-position: 30% center;
+    /* La doctora está a la derecha del encuadre horizontal */
+    object-position: 80% center;
   }
 
-  .hero-shade {
+  .video {
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+  }
+
+  .hero.has-video .video {
+    opacity: 1;
+  }
+
+  .shade {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: auto 0 0;
     z-index: -1;
-    height: 430px;
-    background: linear-gradient(
-      180deg,
-      rgb(39 54 173 / 0) 0%,
-      rgb(39 54 173 / 0.62) 28%,
-      rgb(39 54 173 / 0.9) 55%,
-      rgb(39 54 173 / 0.96) 100%
-    );
+    height: 290px;
+    background: linear-gradient(180deg, rgb(39 54 173 / 0) 0%, rgb(27 38 128 / 0.65) 50%, rgb(27 38 128 / 0.93) 100%);
   }
 
-  .hero-inner {
-    padding-block: 40px 28px;
-  }
-
-  .panel {
+  .content {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    max-width: 560px;
+    gap: 14px;
+    padding-block: 40px 24px;
     color: #fff;
   }
 
-  .hero-eyebrow {
+  .eyebrow-hero {
+    margin-bottom: -6px;
     font-weight: var(--fw-semibold);
     font-size: 10px;
     line-height: 1.5;
     letter-spacing: 2.5px;
   }
 
+  /* En mobile el titular es una sola frase en tipo de oración */
   h1 {
     font-weight: var(--fw-semibold);
-    font-size: 30px;
-    line-height: 1.2;
+    font-size: 24px;
+    line-height: 1.28;
     text-shadow: 0 2px 12px rgb(13 20 77 / 0.35);
   }
 
-  .hero-text {
-    font-weight: var(--fw-light);
-    font-size: 15px;
-    line-height: 1.65;
-    opacity: 0.92;
-  }
-
-  .hero-actions {
-    margin-top: 6px;
-  }
-
-  .hero-actions :global(.hero-cta-m) {
+  .row {
     display: flex;
-    width: 100%;
+    flex-direction: column;
+  }
+
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .actions :global(.cta) {
+    flex: 1;
+    background: #fff;
     filter: drop-shadow(0 6px 9px rgb(13 20 77 / 0.25));
   }
 
-  @media (min-width: 768px) {
-    .hero-actions :global(.hero-cta-m) {
-      display: inline-flex;
-      width: auto;
-    }
+  .actions :global(.cta span) {
+    font-weight: var(--fw-medium);
+  }
+
+  /* Botón de pausa: círculo con dos barras; en pausa muestra el triángulo de reproducir.
+     En mobile el diseño no lo dibuja: va discreto en la esquina para que el botón
+     principal conserve todo el ancho (y el vídeo siga pudiéndose detener). */
+  .pause {
+    position: absolute;
+    top: 16px;
+    right: var(--gutter);
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    background: rgb(17 19 24 / 0.25);
+    border: 1px solid rgb(255 255 255 / 0.45);
+    border-radius: var(--radius-pill);
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .pause[hidden] {
+    display: none;
+  }
+
+  .pause:hover {
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  .pause span {
+    position: absolute;
+    top: 50%;
+    width: 4px;
+    height: 18px;
+    margin-top: -9px;
+    border-radius: 1px;
+    background: #fff;
+  }
+
+  .pause span:first-child {
+    left: calc(50% - 6px);
+  }
+
+  .pause span:last-child {
+    left: calc(50% + 2px);
+  }
+
+  .pause.is-paused span:first-child {
+    left: calc(50% - 4px);
+    width: 0;
+    height: 0;
+    margin-top: -9px;
+    border-radius: 0;
+    background: none;
+    border-left: 14px solid #fff;
+    border-top: 9px solid transparent;
+    border-bottom: 9px solid transparent;
+  }
+
+  .pause.is-paused span:last-child {
+    display: none;
+  }
+
+  .apoyo-m {
+    padding: 28px 24px 0;
+    font-weight: var(--fw-light);
+    font-size: 16px;
+    line-height: 1.65;
+    text-align: center;
+    color: var(--color-ink);
   }
 
   @media (min-width: 1024px) {
     .hero {
-      align-items: stretch;
-      min-height: 620px;
+      min-height: 808px;
     }
 
-    .hero :global(.hero-img) {
+    .poster,
+    .video {
       object-position: center;
     }
 
-    .hero-shade {
-      display: none;
+    .shade {
+      inset: 0;
+      height: auto;
+      background: linear-gradient(
+        180deg,
+        rgb(11 18 69 / 0) 0%,
+        rgb(11 18 69 / 0.06) 34%,
+        rgb(11 18 69 / 0.55) 64%,
+        rgb(11 18 69 / 0.92) 100%
+      );
     }
 
-    .hero-inner {
-      padding-block: 80px;
-    }
-
-    .panel {
-      gap: 24px;
-      width: 648px;
-      max-width: none;
-      margin-left: 36px;
-      padding: 44px;
-      color: var(--color-ink);
-      background: rgb(255 255 255 / 0.86);
-      backdrop-filter: blur(9px);
-      -webkit-backdrop-filter: blur(9px);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-hero-panel);
-    }
-
-    .hero-eyebrow {
-      font-weight: var(--fw-medium);
-      font-size: 12px;
-      letter-spacing: 4px;
-      text-transform: uppercase;
-      color: var(--color-blue);
+    .content {
+      max-width: calc(var(--container) + 2 * var(--gutter));
+      margin-inline: auto;
+      gap: 36px;
+      padding-block: 0 44px;
     }
 
     h1 {
-      font-size: 46px;
-      line-height: 1.15;
-      color: var(--color-blue);
+      display: flex;
+      flex-direction: column;
+      line-height: 1.12;
+      text-transform: uppercase;
       text-shadow: none;
+      white-space: nowrap;
     }
 
-    .hero-text {
-      width: 560px;
-      font-size: 17px;
-      line-height: 1.7;
-      opacity: 1;
+    .t1 {
+      font-weight: 700;
+      font-size: clamp(52px, 5.28vw, 76px);
     }
 
-    .hero-actions {
-      margin-top: 0;
-      padding-top: 12px;
+    .t2 {
+      font-weight: var(--fw-light);
+      font-size: clamp(50px, 5.14vw, 74px);
+    }
+
+    .rule {
+      display: block;
+      height: 1px;
+      background: rgb(255 255 255 / 0.28);
+    }
+
+    .row {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .apoyo {
+      max-width: 560px;
+      font-weight: var(--fw-light);
+      font-size: 18px;
+      line-height: 1.65;
+      color: rgb(255 255 255 / 0.88);
+    }
+
+    .actions {
+      gap: 20px;
+    }
+
+    /* Desktop: botón azul claro sobre el vídeo (Figma 682:2657) */
+    .actions :global(.cta) {
+      flex: none;
+      background: var(--color-light-blue);
+      filter: none;
+    }
+
+    .actions :global(.cta:hover) {
+      background: #a5e4fb;
+    }
+
+    .actions :global(.cta span) {
+      font-weight: var(--fw-semibold);
+    }
+
+    .pause {
+      position: relative;
+      top: auto;
+      right: auto;
+      width: 56px;
+      height: 56px;
+      background: none;
     }
   }
 </style>

@@ -27,7 +27,9 @@ export const odontologos: Odontologo[] = [
     cedulaEspecialidad: '13641854',
     universidad: 'Universidad Nacional Autónoma de México (UNAM)',
     experiencia: '9 años de experiencia',
-    trayectoria: [],
+    trayectoria: [
+      'Egresada de la Universidad Nacional Autónoma de México, donde cursó su licenciatura y especialidad. Transforma sonrisas a través de la ortodoncia y la odontología digital, combinando precisión, tecnología y diseño personalizado para crear resultados armónicos y funcionales. Tiene certificaciones en el uso de ortodoncia invisible, como ortodoncia lingual y alineadores de memoria de forma Graphy y ClearCorrect.',
+    ],
     trayectoriaEnLista: false,
     tratamientos: ['ortodoncia'],
   },
@@ -183,26 +185,39 @@ export const preguntasFrecuentes: PreguntaFrecuente[] = [
   },
 ];
 
-// Textos de ejemplo de la propuesta. Antes de publicar se reemplazan por reseñas
-// reales de Google Maps, sin editar (RN-04).
+// Reseñas reales copiadas de Google Maps, tal cual (RN-04). Se usan mientras no esté
+// configurada GOOGLE_PLACES_API_KEY; con la clave, el sitio las lee de Google en cada build.
+// El inicio y contacto muestran las tres primeras.
 export const resenas: Resena[] = [
   {
-    autor: 'Nombre del paciente',
+    autor: 'Elsa Isordia',
     estrellas: 5,
     texto:
-      '"Excelente atención, me explicaron todo el tratamiento paso a paso y el resultado superó lo que esperaba."',
+      'Altamente recomendado. El personal es increíble, muy amable. Llevo 2 años llevando diferentes tratamientos que necesitaba y cada uno de ellos con excelentes resultados.',
   },
   {
-    autor: 'Nombre del paciente',
+    autor: 'Rita Alonso',
     estrellas: 5,
     texto:
-      '"El trato es muy cercano y el consultorio está impecable. Por fin encontré un dentista al que no le tengo miedo."',
+      'En lo personal como experiencia dental Dra. Abigail Moreno y su personal trabajan muy profesional y amables, cuál duda o inquietud prácticamente te dan la respuesta, me siento contenta por los buenos resultados obtenidos durante el proceso del tratamiento',
   },
   {
-    autor: 'Nombre del paciente',
+    autor: 'Elisa González Busto',
     estrellas: 5,
     texto:
-      '"Llevé a mi hija y la trataron con muchísima paciencia. Salió contenta y sin llorar, algo que no había pasado."',
+      'El consultorio es excelente. La doctora Azul es la mejor para urgencias y tratamiento de dolor. El doctor Pepe es también increíble, su trabajo es eficiente además de amigable. Todo el trabajo está detallado en el récord de cada paciente; la comunicación de lo que se hace, así como del presupuesto es transparente y siempre claro. Los recomiendo ampliamente.',
+  },
+  {
+    autor: 'Daniela Rosas',
+    estrellas: 5,
+    texto:
+      'Muy buena atención, los médicos son muy amables y profesionales, te explican a detalle cuál es el problema y la solución. El espacio y el instrumental siempre muy limpio.',
+  },
+  {
+    autor: 'Janet Becerril',
+    estrellas: 5,
+    texto:
+      'Excelente atención! Tecnología al alcance! Super profesionales ! Super recomendado ! 🤩😷🩵🦷🦷🦷😷 Todos los doctores (as) super profesionales!…',
   },
 ];
 

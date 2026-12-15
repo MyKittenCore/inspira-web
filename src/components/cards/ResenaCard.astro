@@ -1,5 +1,7 @@
 ---
-// Figma › UI / Card · Reseña. El texto se muestra tal como está en Google (RN-04).
+// Figma › UI / Card · Reseña. El texto se muestra tal como está en Google (RN-04), con
+// la atribución que exige Places API: nombre del autor enlazado a su perfil de Google.
+// Las reseñas largas se cortan a la vista (no en el contenido) y enlazan a la original.
 import Icon from '@/components/ui/Icon.astro';
 import type { Resena } from '@/lib/cms';
 
@@ -8,16 +10,37 @@ interface Props {
 }
 
 const { resena } = Astro.props;
+// Sólo se corta si hay enlace a la reseña completa; si no, se muestra entera.
+const larga = resena.texto.length > 240 && Boolean(resena.url);
 ---
 
 <figure class="card-resena">
   <div class="stars" role="img" aria-label={`${resena.estrellas} de 5 estrellas`}>
-    {Array.from({ length: resena.estrellas }, () => <Icon name="estrella" size={18} />)}
+    {
+      Array.from({ length: 5 }, (_, i) => (
+        <Icon name="estrella" size={18} class={i < resena.estrellas ? 'star' : 'star star--empty'} />
+      ))
+    }
   </div>
-  <blockquote class="text">{resena.texto}</blockquote>
+  <blockquote class:list={['text', { 'text--larga': larga }]} lang="es">{resena.texto}</blockquote>
+  {
+    larga && (
+      <a class="more" href={resena.url} target="_blank" rel="noopener nofollow">
+        Leer completa en Google
+      </a>
+    )
+  }
   <figcaption class="author">
-    <strong>{resena.autor}</strong>
-    <span>Reseña publicada en Google Maps</span>
+    {
+      resena.autorUrl ? (
+        <a href={resena.autorUrl} target="_blank" rel="noopener nofollow">
+          <strong>{resena.autor}</strong>
+        </a>
+      ) : (
+        <strong>{resena.autor}</strong>
+      )
+    }
+    <span>Reseña publicada en Google Maps{resena.fecha && ` · ${resena.fecha}`}</span>
   </figcaption>
 </figure>
 
@@ -39,19 +62,62 @@ const { resena } = Astro.props;
     color: var(--color-light-blue);
   }
 
+  .stars :global(.star--empty) {
+    color: var(--color-number-soft);
+  }
+
   .text {
     max-width: 324px;
     font-weight: var(--fw-light);
     font-size: 15px;
     line-height: 1.5;
     color: var(--color-ink);
+    quotes: '"' '"';
   }
 
+  .text::before {
+    content: open-quote;
+  }
+
+  .text::after {
+    content: close-quote;
+  }
+
+  .text--larga {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+    overflow: hidden;
+  }
+
+  .more {
+    margin-top: -8px;
+    font-weight: var(--fw-medium);
+    font-size: 13px;
+    color: var(--color-blue);
+  }
+
+  .more:hover {
+    text-decoration: underline;
+  }
+
+  /* El autor queda abajo en todas las tarjetas aunque los textos midan distinto */
   .author {
     display: flex;
     flex-direction: column;
     gap: 2px;
+    margin-top: auto;
     line-height: 1.5;
+  }
+
+  .author a {
+    align-self: flex-start;
+    color: var(--color-ink);
+  }
+
+  .author a:hover strong {
+    text-decoration: underline;
   }
 
   .author strong {

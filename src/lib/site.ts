@@ -1,3 +1,5 @@
+import { PUBLIC_MEDIA_URL } from 'astro:env/client';
+
 // Datos institucionales de la clínica. Cambian muy poco, por eso viven en el código
 // y no en el panel; todo lo editable por la clínica pasa por src/lib/cms.
 
@@ -33,6 +35,11 @@ export const clinic = {
     facebook: 'https://www.facebook.com/profile.php?id=100089793495461',
   },
 } as const;
+
+/** URL de un vídeo del sitio: CloudFront en producción, public/videos/ en desarrollo. */
+export function mediaUrl(archivo: string): string {
+  return `${PUBLIC_MEDIA_URL.replace(/\/$/, '')}/${archivo}`;
+}
 
 export const nav = [
   { label: 'Inicio', href: '/' },

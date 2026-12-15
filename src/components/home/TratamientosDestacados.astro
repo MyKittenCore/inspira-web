@@ -1,6 +1,7 @@
 ---
-// Figma › Tratamientos (EP-03). Diseño de sonrisa y ortodoncia siempre primero (EP-20).
-// Desktop muestra seis tarjetas; mobile, las tres primeras.
+// Figma › Tratamientos (EP-03), Inicio 710:3748 / 721:5253: una fila de tres tarjetas.
+// Diseño de sonrisa y ortodoncia siempre primero (EP-20); la tercera es el primer
+// tratamiento marcado como destacado en el panel.
 import TratamientoCard from '@/components/cards/TratamientoCard.astro';
 import Button from '@/components/ui/Button.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
@@ -10,7 +11,7 @@ interface Props {
   tratamientos: Tratamiento[];
 }
 
-const destacados = Astro.props.tratamientos.slice(0, 6);
+const destacados = Astro.props.tratamientos.slice(0, 3);
 ---
 
 <section class="section" aria-labelledby="tratamientos-title">
@@ -24,8 +25,8 @@ const destacados = Astro.props.tratamientos.slice(0, 6);
     />
     <ul class="grid">
       {
-        destacados.map((t, i) => (
-          <li class:list={{ 'hide-m': i >= 3 }}>
+        destacados.map((t) => (
+          <li>
             <TratamientoCard tratamiento={t} />
           </li>
         ))
@@ -60,26 +61,10 @@ const destacados = Astro.props.tratamientos.slice(0, 6);
     height: 100%;
   }
 
-  @media (max-width: 767px) {
-    .hide-m {
-      display: none;
-    }
-  }
-
-  @media (min-width: 768px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-
   @media (min-width: 1024px) {
-    .stack {
-      gap: 44px;
-    }
-
     .grid {
       grid-template-columns: repeat(3, 1fr);
-      gap: 35px 24px;
+      gap: 35px;
     }
   }
 </style>

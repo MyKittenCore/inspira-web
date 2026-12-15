@@ -31,6 +31,11 @@ const datos: { icon: IconName; etiqueta: string; lineas: string[]; nota?: string
 
 const pasos = [
   { icon: 'whatsapp', titulo: 'Escríbenos', texto: 'Toca el botón de WhatsApp desde cualquier página del sitio.' },
+  {
+    icon: 'telefono',
+    titulo: 'Llámanos',
+    texto: `Marca al ${clinic.phone.display} en nuestro horario de atención y te respondemos al momento.`,
+  },
   { icon: 'horario', titulo: 'Te respondemos', texto: 'Lunes a sábado de 10:00 a 19:00 y domingos de 10:00 a 13:00.' },
   { icon: 'agenda', titulo: 'Agendamos', texto: 'Definimos día y hora para tu valoración, sin llenar ningún formulario.' },
 ] as const;
@@ -149,8 +154,8 @@ const pasos = [
       <SectionHeading
         id="whatsapp-title"
         eyebrow="Cómo contactarnos"
-        title="Todo se agenda por WhatsApp"
-        lead="El sitio no tiene formularios ni captura tus datos. Escríbenos por WhatsApp y una persona del equipo te responde: es más rápido y así resolvemos tus dudas en el momento."
+        title="Agenda por llamada o WhatsApp"
+        lead="El sitio no tiene formularios ni captura tus datos. Llámanos o escríbenos por WhatsApp y una persona del equipo te responde: es más rápido y así resolvemos tus dudas en el momento."
       />
       <ol class="pasos">
         {
@@ -171,8 +176,9 @@ const pasos = [
           ))
         }
       </ol>
-      <div>
+      <div class="pasos-actions">
         <Button href={whatsappUrl()} icon="whatsapp" blockMobile>Agendar por WhatsApp</Button>
+        <Button href={`tel:${clinic.phone.tel}`} variant="secondary" blockMobile>Llamar al {clinic.phone.display}</Button>
       </div>
     </div>
   </section>
@@ -353,8 +359,8 @@ const pasos = [
   .paso {
     display: flex;
     align-items: flex-start;
-    gap: 18px;
-    padding: 22px 20px;
+    gap: 16px;
+    padding: 20px;
     border-radius: var(--radius-sm);
     background: var(--color-bg-soft);
     color: var(--color-blue);
@@ -367,14 +373,20 @@ const pasos = [
 
   .paso-icon :global(.icon),
   .paso-icon :global(.esp-icon) {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
   }
 
   .paso-body {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
+  }
+
+  .pasos-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
   }
 
   .paso-body strong {
@@ -391,9 +403,18 @@ const pasos = [
   }
 
   @media (min-width: 768px) {
-    .resenas,
-    .pasos {
+    .resenas {
       grid-template-columns: repeat(3, 1fr);
+    }
+
+    .pasos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pasos-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 16px;
     }
 
     .resenas-actions {
@@ -480,6 +501,10 @@ const pasos = [
     .resenas,
     .pasos {
       gap: 24px;
+    }
+
+    .pasos {
+      grid-template-columns: repeat(4, 1fr);
     }
 
     .whatsapp-sec {

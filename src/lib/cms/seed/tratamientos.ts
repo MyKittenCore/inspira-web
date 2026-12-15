@@ -218,7 +218,7 @@ export const tratamientos: Tratamiento[] = [
     resumen: 'Reemplazo de piezas perdidas con implantes que devuelven función y estética.',
     icono: 'implantologia',
     prioritario: false,
-    destacado: true,
+    destacado: false,
     orden: 5,
   },
   {
@@ -236,7 +236,7 @@ export const tratamientos: Tratamiento[] = [
     resumen: 'Atención dental para los más pequeños, en un ambiente tranquilo y amable.',
     icono: 'odontopediatria',
     prioritario: false,
-    destacado: true,
+    destacado: false,
     orden: 7,
   },
   {
@@ -281,7 +281,7 @@ export const tratamientos: Tratamiento[] = [
     resumen: 'Aclara el tono de tus dientes de forma segura y supervisada por especialistas.',
     icono: 'blanqueamiento-dental',
     prioritario: false,
-    destacado: true,
+    destacado: false,
     orden: 12,
   },
   {

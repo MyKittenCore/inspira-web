@@ -1,8 +1,11 @@
 ---
-// Figma › UI / Card · Reel de Instagram (EP-14). Al pulsar, el reel se carga en la
-// misma tarjeta con el embed de Instagram: se ve sin salir del sitio (US-06).
+// Figma › UI / Card · Reel de Instagram (EP-14). Con enlace, el reel se reproduce en la
+// tarjeta con el embebido de Instagram, sin salir del sitio (US-06). Sin enlace, se ve el
+// relleno del diseño hasta que la clínica lo agregue en el panel.
 import Icon from '@/components/ui/Icon.astro';
+import InstagramEmbed from '@/components/ui/InstagramEmbed.astro';
 import type { Reel } from '@/lib/cms';
+import { instagramEmbedUrl } from '@/lib/instagram';
 
 interface Props {
   reel: Reel;
@@ -11,43 +14,29 @@ interface Props {
 }
 
 const { reel, tratamiento } = Astro.props;
-const embed = reel.url ? `${reel.url.split('?')[0].replace(/\/?$/, '/')}embed/` : undefined;
+const embed = instagramEmbedUrl(reel.url);
 ---
 
 <article class="card-reel">
-  <div class="media" data-reel-media>
-    <span class="tag"><Icon name="instagram" size={15} /> Reel</span>
-    {
-      embed ? (
-        <button class="play" type="button" data-reel-embed={embed} aria-label={`Ver reel: ${reel.tema}`}>
-          <Icon name="reproducir" size={24} />
-        </button>
-      ) : (
+  {
+    embed ? (
+      <InstagramEmbed src={embed} title={`Reel de Instagram: ${reel.tema}`} class="card-embed" />
+    ) : (
+      <div class="media">
+        <span class="tag">
+          <Icon name="instagram" size={15} /> Reel
+        </span>
         <span class="play" aria-hidden="true">
           <Icon name="reproducir" size={24} />
         </span>
-      )
-    }
-  </div>
+      </div>
+    )
+  }
   <div class="body">
     <h3>{reel.tema}</h3>
     <p>{tratamiento}</p>
   </div>
 </article>
-
-<script>
-  document.addEventListener('click', (e) => {
-    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-reel-embed]');
-    const media = btn?.closest<HTMLElement>('[data-reel-media]');
-    if (!btn || !media) return;
-    const iframe = document.createElement('iframe');
-    iframe.src = btn.dataset.reelEmbed!;
-    iframe.title = btn.getAttribute('aria-label') ?? 'Reel de Instagram';
-    iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-    iframe.allowFullscreen = true;
-    media.replaceChildren(iframe);
-  });
-</script>
 
 <style>
   .card-reel {
@@ -67,13 +56,10 @@ const embed = reel.url ? `${reel.url.split('?')[0].replace(/\/?$/, '/')}embed/` 
     background: var(--color-contrast-blue);
   }
 
-  .media :global(iframe) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+  .card-reel :global(.card-embed) {
     border: 0;
-    background: #fff;
+    border-bottom: 1px solid var(--color-grey);
+    border-radius: 0;
   }
 
   .tag {
@@ -110,10 +96,6 @@ const embed = reel.url ? `${reel.url.split('?')[0].replace(/\/?$/, '/')}embed/` 
     position: absolute;
     left: 21px;
     top: 19px;
-  }
-
-  button.play:hover {
-    transform: translate(-50%, -50%) scale(1.06);
   }
 
   .body {

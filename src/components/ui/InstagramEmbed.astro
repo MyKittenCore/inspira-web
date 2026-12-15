@@ -1,0 +1,59 @@
+---
+// Reel de Instagram embebido (EP-14, US-06): se reproduce dentro del sitio, sin salir a
+// Instagram. El iframe carga cuando se acerca a la pantalla y toma la altura que Instagram
+// informa (mensaje MEASURE), para que no quede recortado ni con barra de desplazamiento.
+interface Props {
+  /** URL del reproductor, de `instagramEmbedUrl()`. */
+  src: string;
+  /** Nombre accesible del reproductor. */
+  title: string;
+  class?: string;
+}
+
+const { src, title, class: className } = Astro.props;
+---
+
+<div class:list={['ig-embed', className]} data-ig-embed>
+  <iframe
+    src={src}
+    title={title}
+    loading="lazy"
+    scrolling="no"
+    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+    allowfullscreen></iframe>
+</div>
+
+<script>
+  window.addEventListener('message', (e) => {
+    if (e.origin !== 'https://www.instagram.com') return;
+    let data: { type?: string; details?: { height?: number } } | undefined;
+    try {
+      data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+    } catch {
+      return;
+    }
+    const height = data?.type === 'MEASURE' ? data.details?.height : undefined;
+    if (!height) return;
+    for (const iframe of document.querySelectorAll<HTMLIFrameElement>('[data-ig-embed] iframe')) {
+      if (iframe.contentWindow === e.source) iframe.style.height = `${Math.ceil(height)}px`;
+    }
+  });
+</script>
+
+<style>
+  .ig-embed {
+    overflow: hidden;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--ig-radius, 18px);
+    background: #fff;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    /* Altura aproximada mientras carga; luego Instagram informa la real */
+    height: var(--ig-height, 620px);
+    border: 0;
+    background: #fff;
+  }
+</style>
