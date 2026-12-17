@@ -10,6 +10,7 @@ import type {
   Odontologo,
   Pregunta,
   PreguntaFrecuente,
+  TipoReel,
   Reel,
   Tratamiento,
 } from './types';
@@ -70,6 +71,7 @@ interface StrapiTratamiento {
   datos: DatoRapido[] | null;
   consiste: string | null;
   paraTi: { texto: string }[] | null;
+  servicios: { texto: string }[] | null;
   integral: boolean | null;
   pasos: { titulo: string; descripcion: string; tratamiento: string | null }[] | null;
   videoDescripcion: string | null;
@@ -101,6 +103,7 @@ export async function fetchTratamientos(): Promise<Tratamiento[]> {
             datos: t.datos ?? [],
             consiste: (t.consiste ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean),
             paraTi: (t.paraTi ?? []).map((p) => p.texto),
+            servicios: (t.servicios ?? []).map((s) => s.texto),
             integral: Boolean(t.integral),
             pasos: (t.pasos ?? []).map((p) => ({ ...p, tratamiento: p.tratamiento ?? undefined })),
             videoDescripcion: t.videoDescripcion ?? undefined,
@@ -115,11 +118,19 @@ export async function fetchTratamientos(): Promise<Tratamiento[]> {
 }
 
 export async function fetchReels(): Promise<Reel[]> {
-  const items = await fetchCollection<{ tema: string; url: string | null; tratamiento: { slug: string } | null }>(
-    'reels',
-    { 'populate[tratamiento][fields][0]': 'slug', sort: 'publishedAt:desc' },
-  );
-  return items.map((r) => ({ tema: r.tema, url: r.url ?? undefined, tratamiento: r.tratamiento?.slug ?? '' }));
+  const items = await fetchCollection<{
+    tema: string;
+    url: string | null;
+    tipo: TipoReel | null;
+    tratamiento: { slug: string } | null;
+  }>('reels', { 'populate[tratamiento][fields][0]': 'slug', sort: 'publishedAt:desc' });
+  // Sin `tipo` se toma como consejo de cuidados, que es lo que mostraban los reels antes.
+  return items.map((r) => ({
+    tema: r.tema,
+    url: r.url ?? undefined,
+    tipo: r.tipo ?? 'cuidados',
+    tratamiento: r.tratamiento?.slug ?? '',
+  }));
 }
 
 /**
@@ -132,6 +143,7 @@ interface StrapiOdontologo {
   especialidad: string;
   cedula: string;
   foto: StrapiMedia | null;
+  fotoPerfil?: StrapiMedia | null;
   titulo: string | null;
   tratamientoCorto: string | null;
   cedulaEspecialidad: string | null;
@@ -140,11 +152,16 @@ interface StrapiOdontologo {
   trayectoria: string | null;
   trayectoriaEnLista: boolean | null;
   tratamientos: { slug: string }[] | null;
+  reelUrl: string | null;
+  reelTitulo: string | null;
+  reelVideo: string | null;
+  reelPortada: string | null;
 }
 
 export async function fetchOdontologos(): Promise<Odontologo[]> {
   const items = await fetchCollection<StrapiOdontologo>('odontologos', {
     'populate[0]': 'foto',
+    'populate[1]': 'fotoPerfil',
     'populate[tratamientos][fields][0]': 'slug',
     sort: 'orden:asc',
   });
@@ -154,6 +171,7 @@ export async function fetchOdontologos(): Promise<Odontologo[]> {
     especialidad: o.especialidad,
     cedula: o.cedula,
     foto: toImagen(o.foto, `Retrato de ${o.nombre}`),
+    fotoPerfil: toImagen(o.fotoPerfil ?? null, `Retrato de ${o.nombre}`),
     titulo: o.titulo || o.especialidad,
     tratamientoCorto: o.tratamientoCorto || o.nombre,
     cedulaEspecialidad: o.cedulaEspecialidad ?? undefined,
@@ -165,6 +183,14 @@ export async function fetchOdontologos(): Promise<Odontologo[]> {
       .filter(Boolean),
     trayectoriaEnLista: Boolean(o.trayectoriaEnLista),
     tratamientos: (o.tratamientos ?? []).map((t) => t.slug),
+    reel: o.reelUrl
+      ? {
+          url: o.reelUrl,
+          titulo: o.reelTitulo || `Conoce a ${o.nombre}`,
+          video: o.reelVideo || undefined,
+          poster: o.reelPortada || undefined,
+        }
+      : undefined,
   }));
 }
 

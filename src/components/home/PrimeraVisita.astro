@@ -1,19 +1,22 @@
 ---
 // Figma › Tu primera visita (B-05). Desktop: reel + tarjeta de agenda a la izquierda y
 // los siete pasos en rejilla. Mobile: reel, carrusel de pasos con icono y botón de agenda.
+// Si el reel tiene su MP4 propio, arranca solo (en silencio) al llegar a la sección y se
+// pausa al salir; sin MP4 se usa el reproductor de Instagram, que no permite arrancarlo solo.
 import Button from '@/components/ui/Button.astro';
 import CarouselDots from '@/components/ui/CarouselDots.astro';
 import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
 import Icon from '@/components/ui/Icon.astro';
 import InstagramEmbed from '@/components/ui/InstagramEmbed.astro';
+import ReelVideo from '@/components/ui/ReelVideo.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
-import type { PasoPrimeraVisita } from '@/lib/cms';
+import type { PasoPrimeraVisita, ReelPresentacion } from '@/lib/cms';
 import { instagramEmbedUrl } from '@/lib/instagram';
 import { whatsappUrl } from '@/lib/whatsapp';
 
 interface Props {
   pasos: PasoPrimeraVisita[];
-  reel: { url: string; titulo: string; subtitulo: string };
+  reel: ReelPresentacion & { subtitulo: string };
 }
 
 const { pasos, reel } = Astro.props;
@@ -34,7 +37,15 @@ const embed = instagramEmbedUrl(reel.url);
     <div class="layout">
       <aside class="side">
         {
-          embed ? (
+          reel.video ? (
+            <ReelVideo
+              video={reel.video}
+              poster={reel.poster}
+              title={`Reel: ${reel.titulo}`}
+              autoplay="visible"
+              class="reel-embed"
+            />
+          ) : embed ? (
             <InstagramEmbed src={embed} title={`Reel de Instagram: ${reel.titulo}`} class="reel-embed" />
           ) : (
             <a class="reel" href={reel.url} target="_blank" rel="noopener">
@@ -229,7 +240,7 @@ const embed = instagramEmbedUrl(reel.url);
     min-height: 322px;
     padding: 22px 22px 24px;
     border-radius: var(--radius-md);
-    background: #fff;
+    background: var(--color-surface);
     box-shadow: var(--shadow-step);
   }
 
@@ -264,7 +275,7 @@ const embed = instagramEmbedUrl(reel.url);
     font-weight: var(--fw-medium);
     font-size: 17px;
     line-height: 1.35;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .step-text {
@@ -284,7 +295,7 @@ const embed = instagramEmbedUrl(reel.url);
   /* ---------- Desktop ---------- */
   @media (min-width: 1024px) {
     .primera-visita {
-      background: #fff;
+      background: var(--color-bg);
     }
 
     .stack {

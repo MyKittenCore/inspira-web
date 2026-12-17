@@ -21,6 +21,22 @@ npm run build    # astro check + build a dist/
   `src/lib/cms/seed` (el de la propuesta en Figma), así el sitio se desarrolla sin depender del panel.
   Ver `.env.example`.
 
+## Versión de activación
+
+El sitio se publica primero en una versión reducida (Figma › página **04 · Activación**). La controla
+la variable `SITIO_VERSION` (`src/lib/version.ts`):
+
+| | `activacion` (por defecto) | `completa` |
+|---|---|---|
+| Tratamientos | Sólo ortodoncia (listado, detalle, inicio, perfiles y reels) | Todos los del panel |
+| Casos antes y después | Sin página `/casos`, sin sección en el inicio ni enlaces | Publicados |
+| Cuestionario de orientación | Sin banners ni menciones | Banners activos |
+| Apartado de Equipo | Sin página `/equipo`: el menú lleva a la sección del inicio (`/#equipo`) y `/equipo` redirige ahí. Los perfiles sí se publican | Página `/equipo` |
+
+Nada se borra: el contenido sigue en el panel y los componentes en el código. Para publicar el sitio
+completo basta con `SITIO_VERSION=completa` en Netlify y reconstruir. Las páginas de casos y de
+equipo viven en `src/secciones/` y `astro.config.mjs` las registra sólo en la versión completa.
+
 ## Reseñas de Google
 
 Se leen en build con Places API (New) (`src/lib/cms/google.ts`) cuando existe `GOOGLE_PLACES_API_KEY`.
@@ -39,8 +55,9 @@ y el sitio los pide a `PUBLIC_MEDIA_URL` (CloudFront en producción):
 
 | Archivo publicado | Original | Dónde se usa |
 |---|---|---|
-| `hero-microscopio.mp4` | `azul-003.mp4` | Hero del inicio, desktop |
-| `hero-consulta.mp4` | `abi-001.mp4` | Hero del inicio, mobile |
+| `inicio-desktop.mp4` | `videos-inspira/inicio-desktop.mp4` | Hero del inicio, desktop (horizontal) |
+| `inicio-mobile.mp4` | `videos-inspira/inicio-mobile.mp4` | Hero del inicio, mobile (vertical) |
+| `tour.mp4` | `videos-inspira/tour-inspira1.mp4` | Recorrido por la clínica (galería de instalaciones); se descarga sólo al pulsar reproducir |
 
 En desarrollo, copia esos dos archivos a `public/videos/` con los nombres publicados. Si un vídeo no
 carga, el hero se queda con su foto (el primer fotograma), sin romper la página.
@@ -51,9 +68,9 @@ Definido en `src/lib/cms/types.ts`; el cliente de Strapi (`src/lib/cms/strapi.ts
 
 | Colección | Qué edita la clínica |
 |---|---|
-| `tratamientos` | Tarjeta (nombre, resumen, icono, prioritario, destacado en inicio, orden) y detalle: descripción, datos rápidos, en qué consiste, "para ti si…", pasos o fases (integral), vídeo, cuidados y preguntas propias. Sin descripción, la página muestra sólo el resumen y el cierre a WhatsApp. |
-| `reels` | Reels de Instagram (tema, URL, tratamiento relacionado). |
-| `odontologos` | Tarjeta (nombre, especialidad, cédula, foto) y perfil: descripción profesional, cédula de especialidad, universidad, experiencia, trayectoria (párrafos o viñetas) y tratamientos que realiza. |
+| `tratamientos` | Tarjeta (nombre, resumen, icono, prioritario, destacado en inicio, orden) y detalle: descripción, datos rápidos, en qué consiste, "para ti si…", lo que incluye (servicios, componente repetible `servicios` con `texto`), pasos o fases (integral), vídeo, cuidados y preguntas propias. Sin descripción, la página muestra sólo el resumen y el cierre a WhatsApp. |
+| `reels` | Reels de Instagram (tema, URL, tratamiento relacionado y `tipo`: `educativo` para "Conoce sobre los tratamientos" del apartado Tratamientos, `cuidados` para los consejos del detalle; si falta, se toma `cuidados`). |
+| `odontologos` | Tarjeta (nombre, especialidad, cédula, foto) y perfil (usa `fotoPerfil`, un recorte cuadrado opcional; si falta, la misma foto): descripción profesional, cédula de especialidad, universidad, experiencia, trayectoria (párrafos o viñetas) y tratamientos que realiza. Para su tarjeta con reel: `reelUrl` (reel de presentación en Instagram), `reelTitulo` (p. ej. "Conoce a la Dra. Abi Moreno") y, opcionales, `reelVideo` y `reelPortada`: el mismo reel en MP4 (nombre del archivo en la carpeta de medios o URL) y su portada. Con el MP4 el reel se reproduce solo al voltear la tarjeta y se detiene al volver; sin él se usa el reproductor de Instagram, que no permite reproducirlo ni pausarlo desde la página. |
 | `casos` | Título, fotos de antes y después y categoría (con consentimiento por escrito, RN-02). Las categorías (diseño de sonrisa, ortodoncia, blanqueamiento, implantes, rehabilitación, odontopediatría) están en `seed/index.ts` y cada una se enlaza desde el detalle de su tratamiento con `/casos?categoria=…`. |
 | `preguntas-frecuentes` | Preguntas de cada apartado (inicio, tratamientos, equipo, cuestionario, contacto, casos). |
 

@@ -1,8 +1,11 @@
 ---
 // Figma › Equipo — Desktop (27:1213) y Mobile (392:1495). EP-06, EP-13, EP-19.
 // Es el único apartado que presenta a la clínica: no hay sección "Nosotros" (RN-06).
-import OdontologoCard from '@/components/cards/OdontologoCard.astro';
+// Especialistas: la misma tarjeta del inicio, que voltea al reel de presentación de cada
+// especialista. Carrusel en mobile (755:8679) y fila de tres en desktop (pedido de la clínica;
+// el Figma de Equipo desktop 755:6259 aún muestra la tarjeta de odontólogo sin reel).
 import Nosotros from '@/components/home/Nosotros.astro';
+import EspecialistasConReel from '@/components/sections/EspecialistasConReel.astro';
 import FaqBlock from '@/components/sections/FaqBlock.astro';
 import PageHeader from '@/components/sections/PageHeader.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -24,15 +27,7 @@ const { mision, vision, valores } = getContenidoInicio();
 
   <section class="odontologos" aria-label="Odontólogos">
     <div class="container stack">
-      <ul class="grid">
-        {
-          odontologos.map((o) => (
-            <li>
-              <OdontologoCard odontologo={o} />
-            </li>
-          ))
-        }
-      </ul>
+      <EspecialistasConReel odontologos={odontologos} />
       <figure class="filosofia">
         <figcaption class="eyebrow">Nuestra filosofía</figcaption>
         <blockquote>"{getFilosofia()}"</blockquote>
@@ -61,15 +56,6 @@ const { mision, vision, valores } = getContenidoInicio();
     gap: 16px;
   }
 
-  .grid {
-    display: grid;
-    gap: 16px;
-  }
-
-  .grid li > :global(*) {
-    height: 100%;
-  }
-
   .filosofia {
     display: flex;
     flex-direction: column;
@@ -83,14 +69,7 @@ const { mision, vision, valores } = getContenidoInicio();
     font-weight: var(--fw-medium);
     font-size: 22px;
     line-height: 1.3;
-    color: var(--color-blue);
-  }
-
-  @media (min-width: 768px) {
-    .grid {
-      grid-template-columns: repeat(2, 1fr);
-      gap: 24px;
-    }
+    color: var(--color-accent);
   }
 
   @media (min-width: 1024px) {
@@ -100,10 +79,6 @@ const { mision, vision, valores } = getContenidoInicio();
 
     .stack {
       gap: 40px;
-    }
-
-    .grid {
-      grid-template-columns: repeat(3, 1fr);
     }
 
     .filosofia {

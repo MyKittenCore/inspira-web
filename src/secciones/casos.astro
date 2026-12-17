@@ -1,5 +1,7 @@
 ---
 // Figma › Casos antes y después — Desktop (26:1211) y Mobile (452:2095). EP-07, EP-08, EP-19.
+// Sólo se publica en la versión completa del sitio: astro.config.mjs la registra como /casos
+// cuando SITIO_VERSION=completa (src/lib/version.ts).
 import CasosGaleria from '@/components/sections/CasosGaleria.astro';
 import FaqBlock from '@/components/sections/FaqBlock.astro';
 import PageHeader from '@/components/sections/PageHeader.astro';
@@ -50,7 +52,7 @@ const [casos, faq] = await Promise.all([getCasos(), getPreguntasFrecuentes('caso
     font-weight: var(--fw-light);
     font-size: 14px;
     line-height: 1.5;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   @media (min-width: 1024px) {

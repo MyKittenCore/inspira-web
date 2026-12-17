@@ -3,7 +3,7 @@
 import { Image } from 'astro:assets';
 import Icon from '@/components/ui/Icon.astro';
 import IsotipoBadge from '@/components/ui/IsotipoBadge.astro';
-import type { Odontologo } from '@/lib/cms';
+import { esImagenLocal, type Odontologo } from '@/lib/cms';
 
 interface Props {
   odontologo: Odontologo;
@@ -17,7 +17,7 @@ const { foto } = odontologo;
 <a href={`/equipo/${odontologo.slug}`} class:list={['card-odo', className]}>
   <div class="photo">
     {
-      foto ? (
+      foto && !esImagenLocal(foto) ? (
         <Image
           src={foto.src}
           alt={foto.alt}
@@ -47,7 +47,7 @@ const { foto } = odontologo;
     flex-direction: column;
     overflow: hidden;
     padding-bottom: 26px;
-    background: #fff;
+    background: var(--color-surface);
     border: 1px solid var(--color-grey);
     border-radius: var(--radius-sm);
     transition:
@@ -92,7 +92,7 @@ const { foto } = odontologo;
     font-weight: var(--fw-medium);
     font-size: 14px;
     line-height: 1.5;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .cedula {
@@ -110,7 +110,7 @@ const { foto } = odontologo;
     font-weight: var(--fw-medium);
     font-size: 14px;
     line-height: 1.5;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .card-odo :global(.badge) {
@@ -126,7 +126,7 @@ const { foto } = odontologo;
 
   .card-odo:hover,
   .card-odo:focus-visible {
-    border-color: var(--color-blue);
+    border-color: var(--color-accent);
     box-shadow:
       inset 0 0 0 0.5px var(--color-blue),
       0 10px 26px rgb(38 54 173 / 0.18);

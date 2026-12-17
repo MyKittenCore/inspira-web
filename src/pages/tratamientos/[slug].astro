@@ -10,9 +10,11 @@ import DetalleCta from '@/components/tratamiento/DetalleCta.astro';
 import DetalleCuidados from '@/components/tratamiento/DetalleCuidados.astro';
 import DetalleHero from '@/components/tratamiento/DetalleHero.astro';
 import DetallePasos from '@/components/tratamiento/DetallePasos.astro';
+import DetalleServicios from '@/components/tratamiento/DetalleServicios.astro';
 import DetalleVideo from '@/components/tratamiento/DetalleVideo.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getCategoriasCaso, getReels, getTratamientos, type Tratamiento } from '@/lib/cms';
+import { secciones } from '@/lib/version';
 import { whatsappUrl } from '@/lib/whatsapp';
 
 export async function getStaticPaths() {
@@ -26,9 +28,11 @@ interface Props {
 
 const { tratamiento } = Astro.props;
 const { detalle, nombre } = tratamiento;
-const [tratamientos, reels] = await Promise.all([getTratamientos(), getReels({ tratamiento: tratamiento.slug })]);
+const [tratamientos, reels] = await Promise.all([getTratamientos(), getReels({ tratamiento: tratamiento.slug, tipo: 'cuidados' })]);
 const enFrase = detalle?.nombreEnFrase ?? nombre.toLowerCase();
-const categoriaCasos = getCategoriasCaso().find((c) => c.tratamiento === tratamiento.slug);
+const categoriaCasos = secciones.casos
+  ? getCategoriasCaso().find((c) => c.tratamiento === tratamiento.slug)
+  : undefined;
 ---
 
 <BaseLayout title={nombre} description={detalle?.descripcion ?? tratamiento.resumen}>
@@ -41,6 +45,9 @@ const categoriaCasos = getCategoriasCaso().find((c) => c.tratamiento === tratami
     detalle ? (
       <>
         {detalle.consiste.length > 0 && <DetalleConsiste consiste={detalle.consiste} paraTi={detalle.paraTi} />}
+        {detalle.servicios && detalle.servicios.length > 0 && (
+          <DetalleServicios servicios={detalle.servicios} enFrase={enFrase} />
+        )}
         {detalle.pasos.length > 0 && (
           <DetallePasos
             titulo={detalle.integral ? `Las fases de tu ${enFrase}` : 'Cómo es el proceso'}
@@ -70,9 +77,11 @@ const categoriaCasos = getCategoriasCaso().find((c) => c.tratamiento === tratami
       </>
     ) : (
       // Aún sin contenido de detalle: se ofrece orientación mientras la clínica lo entrega.
-      <div class="sin-detalle">
-        <CuestionarioBanner />
-      </div>
+      secciones.cuestionario && (
+        <div class="sin-detalle">
+          <CuestionarioBanner />
+        </div>
+      )
     )
   }
 

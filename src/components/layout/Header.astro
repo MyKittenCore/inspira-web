@@ -7,13 +7,18 @@ import { nav } from '@/lib/site';
 import { whatsappUrl } from '@/lib/whatsapp';
 
 const current = Astro.url.pathname.replace(/\/$/, '') || '/';
-const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+// Un enlace a una sección del inicio (/#equipo) se marca en las páginas de esa sección (/equipo/…).
+const isActive = (href: string) => {
+  const ruta = href.startsWith('/#') ? `/${href.slice(2)}` : href;
+  return ruta === '/' ? current === '/' : current.startsWith(ruta);
+};
 ---
 
 <header class="site-header" data-header>
   <div class="bar container">
     <a href="/" class="brand" aria-label="Inspira Estudio Dental, inicio">
-      <Logo width={150} class="brand-logo" />
+      <span class="logo-claro"><Logo width={150} class="brand-logo" /></span>
+      <span class="logo-oscuro"><Logo width={150} variant="blanco" class="brand-logo" /></span>
     </a>
 
     <nav class="nav-desktop" aria-label="Principal">
@@ -26,9 +31,19 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
       }
     </nav>
 
-    <Button href={whatsappUrl()} icon="whatsapp" iconSize={20} size="sm" class="cta-desktop">Agendar cita</Button>
+    <div class="bar-actions">
+      <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Modo oscuro" data-theme-toggle>
+        <span class="switch-track" aria-hidden="true">
+          <span class="switch-thumb">
+            <Icon name="sol" size={14} class="icon-sol" />
+            <Icon name="luna" size={14} class="icon-luna" />
+          </span>
+        </span>
+      </button>
 
-    <button
+      <Button href={whatsappUrl()} icon="whatsapp" iconSize={20} size="sm" class="cta-desktop">Agendar cita</Button>
+
+      <button
       class="menu-toggle"
       type="button"
       aria-expanded="false"
@@ -37,7 +52,8 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
       data-menu-toggle
     >
       <span></span><span></span><span></span>
-    </button>
+      </button>
+    </div>
   </div>
 
   <div class="menu-veil" data-menu-close hidden></div>
@@ -63,6 +79,27 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
 </header>
 
 <script>
+  // Modo oscuro: se guarda en el navegador y se aplica en <head> (BaseLayout) al cargar.
+  const themeToggle = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  if (themeToggle) {
+    const sync = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      themeToggle.setAttribute('aria-checked', String(dark));
+    };
+    sync();
+    themeToggle.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      if (dark) document.documentElement.dataset.theme = 'dark';
+      else delete document.documentElement.dataset.theme;
+      try {
+        localStorage.setItem('inspira-tema', dark ? 'oscuro' : 'claro');
+      } catch {
+        // Sin almacenamiento (modo privado estricto): el cambio dura sólo esta página.
+      }
+      sync();
+    });
+  }
+
   const header = document.querySelector<HTMLElement>('[data-header]');
   const toggle = header?.querySelector<HTMLButtonElement>('[data-menu-toggle]');
   const menu = header?.querySelector<HTMLElement>('[data-menu]');
@@ -98,7 +135,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     position: sticky;
     top: 0;
     z-index: 50;
-    background: #fff;
+    background: var(--color-bg);
   }
 
   .bar {
@@ -115,6 +152,91 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
   .brand :global(.brand-logo) {
     width: 120px;
     height: auto;
+  }
+
+  /* El SVG trae display:block en línea, por eso se alterna el contenedor */
+  .logo-claro {
+    display: block;
+  }
+
+  .logo-oscuro,
+  :global(:root[data-theme='dark']) .logo-claro {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .logo-oscuro {
+    display: block;
+  }
+
+  .bar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Chip de modo oscuro: apagado = sol a la izquierda; encendido = luna a la derecha */
+  .theme-switch {
+    display: flex;
+    align-items: center;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+  }
+
+  .switch-track {
+    position: relative;
+    display: block;
+    width: 52px;
+    height: 28px;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-pill);
+    background: var(--color-bg-soft);
+    transition:
+      background 0.25s var(--ease),
+      border-color 0.25s var(--ease);
+  }
+
+  .switch-thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-blue);
+    box-shadow: 0 1px 4px rgb(17 19 24 / 0.25);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .theme-switch:hover .switch-track {
+    border-color: var(--color-accent);
+  }
+
+  :global(:root[data-theme='dark']) .switch-track {
+    border-color: var(--color-blue);
+    background: var(--color-blue);
+  }
+
+  :global(:root[data-theme='dark']) .switch-thumb {
+    transform: translateX(24px);
+  }
+
+  .switch-thumb :global(.icon-luna),
+  :global(:root[data-theme='dark']) .switch-thumb :global(.icon-sol) {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .switch-thumb :global(.icon-luna) {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .switch-track,
+    .switch-thumb {
+      transition: none;
+    }
   }
 
   .nav-desktop,
@@ -136,7 +258,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     width: 22px;
     height: 2px;
     border-radius: 2px;
-    background: var(--color-blue);
+    background: var(--color-accent);
     transition:
       transform 0.25s var(--ease),
       opacity 0.2s var(--ease);
@@ -166,7 +288,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     left: 0;
     right: 0;
     padding: 8px var(--gutter) 28px;
-    background: #fff;
+    background: var(--color-bg);
     border-radius: 0 0 var(--radius-lg) var(--radius-lg);
     box-shadow: var(--shadow-menu);
     animation: menu-in 0.22s var(--ease);
@@ -205,7 +327,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
 
   .menu-item.is-active {
     background: var(--color-bg-soft);
-    color: var(--color-blue);
+    color: var(--color-accent);
     font-weight: var(--fw-medium);
   }
 
@@ -216,12 +338,12 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     height: 8px;
     margin-right: 12px;
     border-radius: 50%;
-    background: var(--color-blue);
+    background: var(--color-accent);
     vertical-align: middle;
   }
 
   .menu-item.is-active :global(.icon) {
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .menu-mobile :global(.menu-cta) {
@@ -262,7 +384,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
       right: 0;
       bottom: 0;
       height: 1.5px;
-      background: var(--color-blue);
+      background: var(--color-accent);
       transform: scaleX(0);
       transition: transform 0.2s var(--ease);
     }
@@ -273,6 +395,10 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
 
     .bar :global(.cta-desktop) {
       display: inline-flex;
+    }
+
+    .bar-actions {
+      gap: 14px;
     }
 
     .menu-toggle,

@@ -75,7 +75,7 @@ ol {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-blue);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
 }
 
@@ -147,7 +147,7 @@ ol {
   font-weight: var(--fw-medium);
   font-size: 26px;
   line-height: 1.25;
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 .section--blue .title {
@@ -166,7 +166,7 @@ ol {
   font-weight: var(--fw-medium);
   font-size: 26px;
   line-height: 1.25;
-  color: var(--color-blue);
+  color: var(--color-accent);
 }
 
 @media (min-width: 1024px) {

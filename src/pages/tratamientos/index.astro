@@ -1,5 +1,8 @@
 ---
 // Figma › Tratamientos — Desktop (26:730) y Mobile (30:534). EP-03, EP-14, EP-18, EP-19.
+// En la versión de activación (755:5466 / 755:8074) sólo se publica ortodoncia: cambian la
+// descripción para buscadores y el texto de los reels, y no hay banner del cuestionario. La
+// cabecera es la misma en las dos versiones, por decisión de la clínica.
 import TratamientoCard from '@/components/cards/TratamientoCard.astro';
 import CuestionarioBanner from '@/components/sections/CuestionarioBanner.astro';
 import FaqBlock from '@/components/sections/FaqBlock.astro';
@@ -7,20 +10,33 @@ import PageHeader from '@/components/sections/PageHeader.astro';
 import ReelsSection from '@/components/sections/ReelsSection.astro';
 import Button from '@/components/ui/Button.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getPreguntasFrecuentes, getReelsVariados, getTratamientos } from '@/lib/cms';
+import { getPreguntasFrecuentes, getReelsVariados, getTratamientos, getTratamientosProximamente } from '@/lib/cms';
+import { esActivacion, secciones } from '@/lib/version';
 import { whatsappUrl } from '@/lib/whatsapp';
 
-const [tratamientos, reels, faq] = await Promise.all([
+const [tratamientos, proximamente, reels, faq] = await Promise.all([
   getTratamientos(),
-  getReelsVariados(4),
+  getTratamientosProximamente(),
+  getReelsVariados(4, 'educativo'),
   getPreguntasFrecuentes('tratamientos'),
 ]);
+
+const textos = esActivacion
+  ? {
+      descripcion:
+        'Ortodoncia con brackets metálicos y estéticos, alineadores invisibles y ortopedia infantil en Col. del Valle, CDMX. Niños y adultos, valoración por WhatsApp.',
+      reels: 'Reels de nuestro Instagram que explican la ortodoncia y comparten datos curiosos. Se reproducen aquí mismo, sin salir del sitio.',
+      reelsMobile: 'Reels de nuestro Instagram que explican la ortodoncia y comparten datos curiosos.',
+    }
+  : {
+      descripcion:
+        'Diseño de sonrisa, ortodoncia, implantes, endodoncia, blanqueamiento y más tratamientos dentales con especialistas propios en Col. del Valle, CDMX.',
+      reels: 'Reels de nuestro Instagram que explican cada tratamiento y comparten datos curiosos. Se reproducen aquí mismo, sin salir del sitio.',
+      reelsMobile: 'Reels de nuestro Instagram que explican cada tratamiento y comparten datos curiosos.',
+    };
 ---
 
-<BaseLayout
-  title="Tratamientos"
-  description="Diseño de sonrisa, ortodoncia, implantes, endodoncia, blanqueamiento y más tratamientos dentales con especialistas propios en Col. del Valle, CDMX."
->
+<BaseLayout title="Tratamientos" description={textos.descripcion}>
   <PageHeader
     eyebrow="Tratamientos"
     title="Todo lo que podemos hacer por ti"
@@ -30,7 +46,7 @@ const [tratamientos, reels, faq] = await Promise.all([
 
   <section class="listado" aria-label="Listado de tratamientos">
     <div class="container stack">
-      <ul class="grid">
+      <ul class:list={['grid', { 'grid--uno': tratamientos.length + proximamente.length === 1 }]}>
         {
           tratamientos.map((t) => (
             <li>
@@ -38,11 +54,18 @@ const [tratamientos, reels, faq] = await Promise.all([
             </li>
           ))
         }
+        {
+          proximamente.map((t) => (
+            <li>
+              <TratamientoCard tratamiento={t} proximamente />
+            </li>
+          ))
+        }
       </ul>
       <div class="only-mobile">
         <Button href={whatsappUrl()} icon="whatsapp" blockMobile>Agendar por WhatsApp</Button>
       </div>
-      <CuestionarioBanner inline />
+      {secciones.cuestionario && <CuestionarioBanner inline />}
     </div>
   </section>
 
@@ -50,9 +73,9 @@ const [tratamientos, reels, faq] = await Promise.all([
     variante="general"
     reels={reels}
     tratamientos={tratamientos}
-    titulo="Cuida tu tratamiento en casa"
-    descripcion="Reels de nuestro Instagram con recomendaciones de cuidado e higiene bucal, relacionados con cada tratamiento. Se reproducen aquí mismo, sin salir del sitio."
-    descripcionMobile="Reels de nuestro Instagram con consejos de cuidado e higiene bucal. Se reproducen aquí mismo."
+    titulo="Conoce sobre los tratamientos"
+    descripcion={textos.reels}
+    descripcionMobile={textos.reelsMobile}
   />
 
   <FaqBlock
@@ -102,6 +125,11 @@ const [tratamientos, reels, faq] = await Promise.all([
 
     .grid {
       grid-template-columns: repeat(3, 1fr);
+    }
+
+    /* Un solo tratamiento (activación): media fila, como en Figma 755:5472 */
+    .grid--uno {
+      grid-template-columns: repeat(2, 1fr);
     }
   }
 </style>

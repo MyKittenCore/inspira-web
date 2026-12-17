@@ -47,6 +47,13 @@ const dentist = {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Tema elegido con el botón del encabezado. Se aplica antes de pintar para que no
+      // parpadee el tema claro al cargar cada página.
+      try {
+        if (localStorage.getItem('inspira-tema') === 'oscuro') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

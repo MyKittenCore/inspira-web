@@ -2,6 +2,9 @@
 // Figma › Tratamientos (EP-03), Inicio 710:3748 / 721:5253: una fila de tres tarjetas.
 // Diseño de sonrisa y ortodoncia siempre primero (EP-20); la tercera es el primer
 // tratamiento marcado como destacado en el panel.
+// En la activación (755:4920 / 755:7202) se completa la fila con las tarjetas "Próximamente
+// habilitado" (775:4016) y no se muestra "Ver todos los tratamientos". Si sólo hubiera una
+// tarjeta, la intro y la tarjeta van lado a lado en desktop.
 import TratamientoCard from '@/components/cards/TratamientoCard.astro';
 import Button from '@/components/ui/Button.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
@@ -9,13 +12,18 @@ import type { Tratamiento } from '@/lib/cms';
 
 interface Props {
   tratamientos: Tratamiento[];
+  proximamente?: Tratamiento[];
 }
 
+const { proximamente = [] } = Astro.props;
 const destacados = Astro.props.tratamientos.slice(0, 3);
+const anunciados = proximamente.slice(0, Math.max(0, 3 - destacados.length));
+const uno = destacados.length + anunciados.length === 1;
+const conBoton = destacados.length > 1;
 ---
 
 <section class="section" aria-labelledby="tratamientos-title">
-  <div class="container stack">
+  <div class:list={['container stack', { 'stack--uno': uno }]}>
     <SectionHeading
       id="tratamientos-title"
       eyebrow="Tratamientos"
@@ -31,10 +39,23 @@ const destacados = Astro.props.tratamientos.slice(0, 3);
           </li>
         ))
       }
+      {
+        anunciados.map((t) => (
+          <li>
+            <TratamientoCard tratamiento={t} proximamente />
+          </li>
+        ))
+      }
     </ul>
-    <div>
-      <Button href="/tratamientos" variant="secondary" blockMobile>Ver todos los tratamientos</Button>
-    </div>
+    {
+      conBoton && (
+        <div>
+          <Button href="/tratamientos" variant="secondary" blockMobile>
+            Ver todos los tratamientos
+          </Button>
+        </div>
+      )
+    }
   </div>
 </section>
 
@@ -65,6 +86,22 @@ const destacados = Astro.props.tratamientos.slice(0, 3);
     .grid {
       grid-template-columns: repeat(3, 1fr);
       gap: 35px;
+    }
+
+    .stack--uno {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 40px;
+    }
+
+    .stack--uno :global(.heading-trat) {
+      flex: 0 1 620px;
+    }
+
+    .stack--uno .grid {
+      flex: 0 1 560px;
+      grid-template-columns: 1fr;
     }
   }
 </style>

@@ -1,0 +1,549 @@
+---
+// Figma › UI / Card · Especialista con reel (788:658 Normal, 788:659 Hover, 788:660 Reel).
+// Una sola tarjeta de 310 px con dos caras: los datos del especialista y su reel de
+// presentación, ambas con el botón "Ver perfil". El chevron de abajo ("Ver reel") voltea a
+// la cara del reel y el de arriba ("Volver a datos") regresa; el cambio es un fundido de
+// 0.3 s (SMART_ANIMATE ease-in-out en Figma). Los chevrons llevan un círculo sombreado para
+// que se note que se pueden pulsar (pedido de la clínica, no está en el Figma).
+// Las dos caras ocupan la misma celda, así que la tarjeta toma la altura de la más alta:
+// la del reel crece hasta lo que necesita el reproductor de Instagram para verse completo
+// (en Figma el reel mide 264 × 374, pero el reproductor necesita 537 px de alto).
+// Si el reel tiene su MP4 propio, al voltear la tarjeta se reproduce solo y al cerrarla se
+// pausa (también se pausa con sus controles). Sin MP4 se usa el reproductor de Instagram,
+// que no permite reproducirlo ni pausarlo desde la página: al cerrar se detiene descargándolo.
+// Mientras la cara del reel está a la vista, la tarjeta conserva el borde azul del hover.
+import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
+import InstagramEmbed from '@/components/ui/InstagramEmbed.astro';
+import Button from '@/components/ui/Button.astro';
+import IsotipoBadge from '@/components/ui/IsotipoBadge.astro';
+import ReelVideo from '@/components/ui/ReelVideo.astro';
+import { esImagenLocal, type Odontologo } from '@/lib/cms';
+import { instagramEmbedUrl } from '@/lib/instagram';
+
+interface Props {
+  odontologo: Odontologo;
+}
+
+const { odontologo } = Astro.props;
+const { foto, reel } = odontologo;
+const embed = reel ? instagramEmbedUrl(reel.url) : undefined;
+const reelId = `reel-${odontologo.slug}`;
+const perfil = `/equipo/${odontologo.slug}`;
+---
+
+<article class="card-esp" data-esp-card data-estado="perfil">
+  <div class="cara cara--perfil" data-cara="perfil">
+    <div class="photo">
+      {
+        // Un retrato importado ya trae sus medidas; una URL del panel necesita las suyas (9:16).
+        foto && esImagenLocal(foto) ? (
+          <Image src={foto.src} alt={foto.alt} width={528} widths={[264, 528]} sizes="264px" />
+        ) : foto ? (
+          <Image
+            src={foto.src}
+            alt={foto.alt}
+            width={foto.width ?? 528}
+            height={foto.height ?? 938}
+            widths={[264, 528]}
+            sizes="264px"
+          />
+        ) : (
+          <span class="photo-placeholder">Retrato profesional</span>
+        )
+      }
+      <IsotipoBadge class="badge" />
+    </div>
+    <div class="info">
+      <h3 class="name">{odontologo.nombre}</h3>
+      <p class="specialty">{odontologo.especialidad}</p>
+      <p class="cedula">Cédula profesional {odontologo.cedula}</p>
+    </div>
+    <div class="more-row">
+      <Button href={perfil} variant="secondary" class="perfil-btn perfil-btn--tarjeta">Ver perfil</Button>
+    </div>
+    {
+      reel && (
+        <button
+          type="button"
+          class="toggle"
+          data-ver="reel"
+          aria-controls={reelId}
+          aria-expanded="false"
+          aria-label={`Ver el reel de ${odontologo.nombre}`}
+        >
+          <Icon name="chevron-arriba" size={24} />
+        </button>
+      )
+    }
+  </div>
+
+  {
+    reel && (
+      <div class="cara cara--reel" id={reelId} data-cara="reel" inert>
+        <button
+          type="button"
+          class="toggle"
+          data-ver="perfil"
+          aria-label={`Volver a los datos de ${odontologo.nombre}`}
+        >
+          <Icon name="chevron-abajo" size={24} />
+        </button>
+        {reel.video ? (
+          <ReelVideo
+            video={reel.video}
+            poster={reel.poster}
+            title={`Reel: ${reel.titulo}`}
+            class="reel-mp4"
+          />
+        ) : embed ? (
+          <InstagramEmbed src={embed} title={`Reel de Instagram: ${reel.titulo}`} class="reel-embed" />
+        ) : (
+          <div class="reel-placeholder">
+            <span class="tag">
+              <Icon name="instagram" size={15} /> Reel
+            </span>
+            <span class="play" aria-hidden="true">
+              <Icon name="reproducir" size={24} />
+            </span>
+            <span class="pending">Vídeo pendiente de enlazar</span>
+          </div>
+        )}
+        <div class="more-row">
+          <Button href={perfil} variant="secondary" class="perfil-btn">Ver perfil</Button>
+        </div>
+      </div>
+    )
+  }
+</article>
+
+<script>
+  for (const card of document.querySelectorAll<HTMLElement>('[data-esp-card]')) {
+    const caras = card.querySelectorAll<HTMLElement>('[data-cara]');
+    const abrir = card.querySelector<HTMLButtonElement>('[data-ver="reel"]');
+
+    const iframe = card.querySelector<HTMLIFrameElement>('[data-cara="reel"] iframe');
+    const srcReel = iframe?.src;
+    let restaurar: number | undefined;
+
+    const mostrar = (estado: string) => {
+      const video = card.querySelector<HTMLVideoElement>('[data-cara="reel"] video');
+      if (video) {
+        // MP4 propio: arranca al subir la pestaña (con sonido, porque viene de un clic; si el
+        // navegador no lo permite, en silencio) y se pausa en cuanto la pestaña empieza a
+        // bajar. Al volver a abrirla sigue desde donde se quedó.
+        if (estado === 'reel') {
+          video.muted = false;
+          video.play().catch(() => {
+            video.muted = true;
+            video.play().catch(() => {});
+          });
+        } else {
+          video.pause();
+        }
+      } else if (iframe && srcReel) {
+        // Instagram no deja pausar su reproductor desde la página: al cerrar se descarga en el
+        // acto (deja de sonar mientras la pestaña baja) y se vuelve a cargar, ya detenido, al
+        // terminar de bajar. Si se abre antes, se carga de inmediato.
+        clearTimeout(restaurar);
+        if (estado === 'perfil' && card.dataset.estado === 'reel') {
+          iframe.style.visibility = 'hidden';
+          iframe.src = 'about:blank';
+          restaurar = window.setTimeout(() => {
+            iframe.src = srcReel;
+            iframe.style.visibility = '';
+          }, 550);
+        } else if (estado === 'reel' && iframe.src !== srcReel) {
+          iframe.src = srcReel;
+          iframe.style.visibility = '';
+        }
+      }
+      card.dataset.estado = estado;
+      for (const cara of caras) cara.inert = cara.dataset.cara !== estado;
+      abrir?.setAttribute('aria-expanded', String(estado === 'reel'));
+      // El foco pasa al botón de la cara visible para no perderse al voltear.
+      requestAnimationFrame(() =>
+        card
+          .querySelector<HTMLButtonElement>(`[data-cara="${estado}"] .toggle`)
+          ?.focus({ preventScroll: true }),
+      );
+    };
+
+    for (const boton of card.querySelectorAll<HTMLButtonElement>('[data-ver]')) {
+      boton.addEventListener('click', () => mostrar(boton.dataset.ver ?? 'perfil'));
+    }
+  }
+</script>
+
+<style>
+  .card-esp {
+    position: relative;
+    display: grid;
+    width: 310px;
+    /* clip y no hidden: con hidden el navegador desplaza el contenido al enfocar el chevron */
+    overflow: clip;
+    background: var(--color-surface);
+    border: 1px solid var(--color-grey);
+    border-radius: 40px;
+    box-shadow:
+      0 252px 101px rgb(0 0 0 / 0.01),
+      0 142px 85px rgb(0 0 0 / 0.02),
+      0 63px 63px rgb(0 0 0 / 0.04),
+      0 16px 35px rgb(0 0 0 / 0.04);
+    transition:
+      border-color 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+
+  /* Las dos caras en la misma celda: la tarjeta mide lo que la más alta */
+  .cara {
+    grid-area: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    padding: 8px 0;
+    /* La cara que entra se vuelve visible de inmediato; la que sale, al terminar el movimiento */
+    transition:
+      transform 0.55s var(--ease-pestana),
+      opacity 0.45s ease-in-out,
+      visibility 0s;
+  }
+
+  /* La cara del reel es una pestaña que sube desde abajo y tapa los datos; al cerrarla baja.
+     Mientras tanto, los datos se alejan un poco hacia arriba y se desvanecen. */
+  .card-esp {
+    --ease-pestana: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cara--reel {
+    z-index: 3;
+    background: var(--color-surface);
+    border-radius: 32px 32px 0 0;
+    box-shadow: 0 -10px 28px rgb(38 54 173 / 0.14);
+  }
+
+  .card-esp[data-estado='perfil'] .cara--reel {
+    transform: translateY(100%);
+    visibility: hidden;
+    transition:
+      transform 0.55s var(--ease-pestana),
+      visibility 0s 0.55s;
+  }
+
+  .card-esp[data-estado='reel'] .cara--perfil {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.97);
+    visibility: hidden;
+    transition:
+      transform 0.55s var(--ease-pestana),
+      opacity 0.45s ease-in-out,
+      visibility 0s 0.55s;
+  }
+
+  /* Hover: asoma el borde de la pestaña y el chevron da saltitos hacia arriba, para
+     anticipar que al pulsarlo la pestaña sube */
+  .card-esp::after {
+    content: '';
+    position: absolute;
+    right: 24px;
+    bottom: 0;
+    left: 24px;
+    z-index: 1;
+    height: 14px;
+    background: var(--color-bg-soft);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -4px 12px rgb(38 54 173 / 0.12);
+    transform: translateY(100%);
+    transition: transform 0.35s var(--ease-pestana);
+    pointer-events: none;
+  }
+
+  .card-esp[data-estado='perfil']:hover::after,
+  .card-esp[data-estado='perfil']:has([data-ver='reel']:focus-visible)::after {
+    transform: translateY(0);
+  }
+
+  .card-esp[data-estado='perfil']:hover [data-ver='reel'],
+  .card-esp[data-estado='perfil']:has([data-ver='reel']:focus-visible) [data-ver='reel'] {
+    animation: asomar 1.1s var(--ease) infinite;
+  }
+
+  @keyframes asomar {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+
+    45% {
+      translate: 0 -5px;
+    }
+
+    65% {
+      translate: 0 -1px;
+    }
+  }
+
+  /* Cara de datos (Figma: foto 264 × 298 dentro de una tarjeta de 310 × 540) */
+  .photo {
+    position: relative;
+    display: grid;
+    flex: 1 0 298px;
+    place-items: center;
+    width: 264px;
+    overflow: hidden;
+    background: var(--color-bg-soft);
+    border: 1.5px solid var(--color-surface);
+    border-radius: 32px;
+  }
+
+  .photo :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-placeholder {
+    font-weight: var(--fw-medium);
+    font-size: 12px;
+    color: var(--color-contrast-blue);
+  }
+
+  .photo :global(.badge) {
+    position: absolute;
+    top: 7.5px;
+    right: -1.5px;
+    opacity: 0;
+    transform: scale(0.8);
+    transition:
+      opacity 0.3s var(--ease),
+      transform 0.3s var(--ease);
+  }
+
+  .info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-self: stretch;
+    padding: 20px;
+  }
+
+  .name {
+    font-weight: var(--fw-medium);
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--color-ink);
+  }
+
+  .specialty {
+    font-weight: var(--fw-medium);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--color-accent);
+  }
+
+  .cedula {
+    font-weight: var(--fw-light);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-muted);
+  }
+
+  .more-row {
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+    padding: 10px 24px 24px;
+  }
+
+  /* En la cara de datos el botón "Ver perfil" cubre toda la tarjeta (Figma: clic en la
+     tarjeta → perfil); los chevrons quedan por encima */
+  .more-row :global(.perfil-btn--tarjeta) {
+    position: static;
+  }
+
+  .more-row :global(.perfil-btn--tarjeta)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 40px;
+  }
+
+  /* Chevrons "Ver reel" y "Volver a datos": círculo sombreado de 32 px para que se note
+     que voltean la tarjeta. El margen lo separa del borde de la tarjeta y compensa los
+     8 px extra sobre el alto de 24 px del diseño. */
+  .toggle {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin: -4px 0 4px;
+    padding: 0;
+    color: var(--color-accent);
+    background: rgb(131 217 248 / 0.3);
+    border: 0;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 4px 12px rgb(38 54 173 / 0.22);
+    cursor: pointer;
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      box-shadow 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .toggle:hover {
+    color: #fff;
+    background: var(--color-blue);
+    box-shadow: 0 6px 16px rgb(38 54 173 / 0.35);
+    transform: translateY(-1px);
+  }
+
+  .toggle::before {
+    /* Área táctil de 44 px */
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  /* Hover (788:659): borde azul de 1.5 px e isotipo sobre la foto. El borde azul se queda
+     mientras la tarjeta está volteada en el reel. */
+  .card-esp[data-estado='reel'],
+  .card-esp[data-estado='perfil']:hover,
+  .card-esp[data-estado='perfil']:has(.perfil-btn--tarjeta:focus-visible) {
+    border-color: var(--color-accent);
+    box-shadow:
+      inset 0 0 0 0.5px var(--color-accent),
+      0 63px 63px rgb(0 0 0 / 0.04),
+      0 16px 35px rgb(0 0 0 / 0.04);
+  }
+
+  .card-esp[data-estado='perfil']:hover .photo :global(.badge),
+  .card-esp[data-estado='perfil']:has(.perfil-btn--tarjeta:focus-visible) .photo :global(.badge) {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Cara del reel (788:660): chevron arriba y el reel de 264 px de ancho */
+  .cara--reel {
+    gap: 17px;
+  }
+
+  .cara--reel .toggle {
+    margin: 4px 0 -4px;
+  }
+
+  .cara--reel .toggle:hover {
+    animation: bajar 1.1s var(--ease) infinite;
+  }
+
+  @keyframes bajar {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+
+    45% {
+      translate: 0 4px;
+    }
+  }
+
+  .cara--reel :global(.reel-embed) {
+    width: 264px;
+    --ig-radius: 32px;
+  }
+
+  .cara--reel :global(.reel-mp4) {
+    width: 264px;
+    --reel-radius: 32px;
+  }
+
+  .reel-placeholder {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 264px;
+    height: 476px;
+    overflow: hidden;
+    background: var(--color-contrast-blue);
+    border-radius: 32px;
+  }
+
+  .tag {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px 7px 12px;
+    font-weight: var(--fw-medium);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--color-blue);
+    background: #fff;
+    border-radius: var(--radius-pill);
+  }
+
+  .play {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 62px;
+    padding-left: 3px;
+    color: var(--color-blue);
+    background: #fff;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 4px 14px rgb(38 54 173 / 0.28);
+  }
+
+  .pending {
+    position: absolute;
+    top: calc(50% + 48px);
+    left: 0;
+    right: 0;
+    font-weight: var(--fw-light);
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: center;
+    color: #fff;
+  }
+
+  /* Sin animaciones de movimiento: las caras sólo se funden y nada rebota */
+  @media (prefers-reduced-motion: reduce) {
+    .card-esp,
+    .card-esp::after,
+    .photo :global(.badge),
+    .toggle {
+      transition: none;
+    }
+
+    .card-esp .cara,
+    .card-esp[data-estado] .cara--reel,
+    .card-esp[data-estado] .cara--perfil {
+      transform: none;
+      transition:
+        opacity 0.3s ease-in-out,
+        visibility 0s;
+    }
+
+    .card-esp[data-estado='perfil'] .cara--reel {
+      opacity: 0;
+    }
+
+    .card-esp .toggle {
+      animation: none !important;
+    }
+  }
+</style>

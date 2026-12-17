@@ -36,7 +36,7 @@ const resenas = Astro.props.resenas.slice(0, 3);
       }
     </ul>
 
-    <div class="google only-desktop">
+    <div class="google">
       <div class="google-copy">
         <h3>¿Ya te atendimos? Déjanos tu reseña en Google</h3>
         <p>
@@ -45,8 +45,8 @@ const resenas = Astro.props.resenas.slice(0, 3);
         </p>
       </div>
       <div class="google-actions">
-        <Button href={clinic.maps.reviewsUrl} variant="secondary">Ver todas las reseñas</Button>
-        <Button href={clinic.maps.writeReviewUrl}>Dejar mi reseña</Button>
+        <Button href={clinic.maps.reviewsUrl} variant="secondary" blockMobile>Ver todas las reseñas</Button>
+        <Button href={clinic.maps.writeReviewUrl} blockMobile>Dejar mi reseña</Button>
       </div>
     </div>
   </div>
@@ -64,12 +64,12 @@ const resenas = Astro.props.resenas.slice(0, 3);
     gap: 24px;
   }
 
+  /* Mobile y tablet: texto arriba y botones debajo; en desktop, en una fila */
   .google {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 32px;
-    padding: 32px 40px;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 20px;
     border-radius: var(--radius-sm);
     background: var(--color-bg-soft);
   }
@@ -83,25 +83,53 @@ const resenas = Astro.props.resenas.slice(0, 3);
 
   .google h3 {
     font-weight: var(--fw-medium);
-    font-size: 22px;
+    font-size: 18px;
     line-height: 1.5;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .google p {
     font-weight: var(--fw-light);
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
     color: var(--color-muted);
   }
 
   .google-actions {
     display: flex;
+    flex-direction: column;
     flex-shrink: 0;
-    gap: 14px;
+    gap: 12px;
+  }
+
+  @media (min-width: 768px) {
+    .google {
+      padding: 28px 32px;
+    }
+
+    .google-actions {
+      flex-direction: row;
+      gap: 14px;
+    }
   }
 
   @media (min-width: 1024px) {
+    .google {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 32px 40px;
+    }
+
+    .google h3 {
+      font-size: 22px;
+    }
+
+    .google p {
+      font-size: 14px;
+    }
+
     .stack {
       gap: 44px;
     }

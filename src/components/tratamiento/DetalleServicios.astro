@@ -1,0 +1,153 @@
+---
+// "Lo que incluye" del detalle de tratamiento: los servicios que abarca (p. ej. todo lo que
+// cubre la ortodoncia, según la especialista). No está en el Figma; sigue el estilo de los
+// bloques del detalle. Sólo aparece si el tratamiento tiene servicios cargados.
+interface Props {
+  servicios: string[];
+  enFrase: string;
+}
+
+const { servicios, enFrase } = Astro.props;
+---
+
+<section class="servicios-sec" aria-labelledby="servicios-title">
+  <div class="container stack">
+    <header class="head">
+      <p class="eyebrow">Lo que incluye</p>
+      <h2 class="trat-title" id="servicios-title">Todo lo que abarca nuestra {enFrase}</h2>
+      <p class="lead">
+        De la valoración al cuidado de tu mordida: esto es lo que podemos hacer por ti, en niños y adultos.
+      </p>
+    </header>
+    <ol class="lista">
+      {
+        servicios.map((servicio, i) => (
+          <li class="item">
+            <span class="num" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <span class="texto">{servicio}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* El bloque siguiente (Cómo es el proceso) no tiene relleno superior: se lo da este margen */
+  .servicios-sec {
+    margin-bottom: 44px;
+    padding-block: 44px;
+    background: var(--color-bg-soft);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lead {
+    font-weight: var(--fw-light);
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--color-muted);
+  }
+
+  /* Mobile: lista compacta (número al lado del texto); desde tablet, tarjetas en rejilla */
+  .lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .num {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--color-blue);
+    color: #fff;
+    font-weight: var(--fw-medium);
+    font-size: 12px;
+  }
+
+  .texto {
+    font-weight: var(--fw-medium);
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 768px) {
+    .lista {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 18px 16px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .servicios-sec {
+      margin-bottom: 80px;
+      padding-block: 70px;
+    }
+
+    .stack {
+      gap: 36px;
+    }
+
+    .head {
+      max-width: 760px;
+    }
+
+    .lead {
+      font-size: 16px;
+    }
+
+    .lista {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .item {
+      gap: 14px;
+      padding: 22px 20px;
+    }
+
+    .num {
+      width: 34px;
+      height: 34px;
+      font-size: 13px;
+    }
+
+    .texto {
+      font-size: 15px;
+    }
+  }
+</style>

@@ -9,24 +9,53 @@ import {
   fetchTratamientos,
   strapiEnabled,
 } from './strapi';
+import { tratamientosProximamente, tratamientosPublicados } from '../version';
 import { fetchGoogleReviews, googleReviewsEnabled } from './google';
-import type { Odontologo, PreguntaFrecuente, Reel, Resena, SeccionFaq, Tratamiento } from './types';
+import type {
+  Imagen,
+  ImagenLocal,
+  Odontologo,
+  PreguntaFrecuente,
+  Reel,
+  Resena,
+  SeccionFaq,
+  TipoReel,
+  Tratamiento,
+} from './types';
 
 export type * from './types';
+
+/** Distingue un retrato importado de src/assets (medidas conocidas) de una URL del panel. */
+export function esImagenLocal(img: Imagen | ImagenLocal): img is ImagenLocal {
+  return typeof img.src !== 'string';
+}
 
 /** Prioritarios primero (diseño de sonrisa y ortodoncia, EP-20) y luego por orden. */
 function byPriority(a: Tratamiento, b: Tratamiento) {
   return Number(b.prioritario) - Number(a.prioritario) || a.orden - b.orden;
 }
 
+/** En la versión de activación sólo se publican algunos tratamientos (src/lib/version.ts). */
+const publicado = (slug: string) => !tratamientosPublicados || tratamientosPublicados.includes(slug);
+
 // El listado, el inicio y cada detalle leen la misma colección: se consulta una vez por build.
 let tratamientosCache: Promise<Tratamiento[]> | undefined;
 
-export async function getTratamientos() {
+function getTodosLosTratamientos() {
   tratamientosCache ??= (strapiEnabled ? fetchTratamientos() : Promise.resolve(seed.tratamientos)).then((items) =>
     [...items].sort(byPriority),
   );
   return tratamientosCache;
+}
+
+export async function getTratamientos() {
+  return (await getTodosLosTratamientos()).filter((t) => publicado(t.slug));
+}
+
+/** Tratamientos anunciados como "Próximamente habilitado", en el orden de src/lib/version.ts. */
+export async function getTratamientosProximamente() {
+  const todos = await getTodosLosTratamientos();
+  return tratamientosProximamente.flatMap((slug) => todos.find((t) => t.slug === slug && !publicado(slug)) ?? []);
 }
 
 /** Tratamientos del inicio: los prioritarios y los marcados como destacados. */
@@ -40,16 +69,26 @@ export async function getTratamiento(slug: string) {
 
 let reelsCache: Promise<Reel[]> | undefined;
 
-export async function getReels(options: { tratamiento?: string } = {}) {
-  reelsCache ??= strapiEnabled ? fetchReels() : Promise.resolve(seed.reels);
+export async function getReels(options: { tratamiento?: string; tipo?: TipoReel } = {}) {
+  reelsCache ??= (strapiEnabled ? fetchReels() : Promise.resolve(seed.reels)).then((items) =>
+    items.filter((r) => publicado(r.tratamiento)),
+  );
   const all = await reelsCache;
-  return options.tratamiento ? all.filter((r) => r.tratamiento === options.tratamiento) : all;
+  return all.filter(
+    (r) =>
+      (!options.tratamiento || r.tratamiento === options.tratamiento) && (!options.tipo || r.tipo === options.tipo),
+  );
 }
 
-/** Un reel por tratamiento, para la sección general de contenido educativo (EP-14). */
-export async function getReelsVariados(max: number) {
+/**
+ * Un reel por tratamiento, para la sección general de contenido educativo (EP-14). Si hay
+ * menos tratamientos con reels que espacios, se completa con los demás reels.
+ */
+export async function getReelsVariados(max: number, tipo?: TipoReel) {
+  const reels = await getReels({ tipo });
   const seen = new Set<string>();
-  return (await getReels()).filter((r) => !seen.has(r.tratamiento) && seen.add(r.tratamiento)).slice(0, max);
+  const variados = reels.filter((r) => !seen.has(r.tratamiento) && seen.add(r.tratamiento));
+  return [...variados, ...reels.filter((r) => !variados.includes(r))].slice(0, max);
 }
 
 let odontologosCache: Promise<Odontologo[]> | undefined;

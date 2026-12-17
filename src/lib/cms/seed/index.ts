@@ -9,10 +9,17 @@ import type {
   Odontologo,
   PasoPrimeraVisita,
   PreguntaFrecuente,
+  ReelPresentacion,
   Resena,
   Valor,
 } from '../types';
 import { preguntasTratamientos } from './tratamientos';
+import retratoAbi from '@/assets/img/equipo/dra-abi-moreno.jpg';
+import retratoAzul from '@/assets/img/equipo/dra-azul-gomez.jpg';
+import retratoJose from '@/assets/img/equipo/dr-jose-lopez.jpg';
+import perfilAbi from '@/assets/img/equipo/dra-abi-moreno-perfil.jpg';
+import perfilJose from '@/assets/img/equipo/dr-jose-lopez-perfil.jpg';
+import portadaTour from '@/assets/img/tour-poster.jpg';
 
 export { reels, tratamientos } from './tratamientos';
 
@@ -20,6 +27,8 @@ export const odontologos: Odontologo[] = [
   {
     slug: 'abi-moreno',
     nombre: 'Dra. Abi Moreno',
+    foto: { src: retratoAbi, alt: 'Retrato de la Dra. Abi Moreno' },
+    fotoPerfil: { src: perfilAbi, alt: 'Retrato de la Dra. Abi Moreno' },
     especialidad: 'Ortodoncia',
     cedula: '10413759',
     titulo: 'Cirujana Dentista especialista en ortodoncia',
@@ -32,10 +41,12 @@ export const odontologos: Odontologo[] = [
     ],
     trayectoriaEnLista: false,
     tratamientos: ['ortodoncia'],
+    reel: { url: 'https://www.instagram.com/reel/DVZvdpcD0gp/', titulo: 'Conoce a la Dra. Abi Moreno' },
   },
   {
     slug: 'azul-gonzalez-gomez',
     nombre: 'Dra. Azul González Gómez',
+    foto: { src: retratoAzul, alt: 'Retrato de la Dra. Azul González Gómez' },
     especialidad: 'Endodoncia microscópica',
     cedula: '10440497',
     titulo: 'Cirujana Dentista especialista en endodoncia microscópica',
@@ -52,10 +63,13 @@ export const odontologos: Odontologo[] = [
     ],
     trayectoriaEnLista: false,
     tratamientos: ['endodoncia'],
+    reel: { url: 'https://www.instagram.com/reel/DVw4jgYjJ8j/', titulo: 'Conoce a la Dra. Azul González' },
   },
   {
     slug: 'jose-lopez',
     nombre: 'Dr. José López',
+    foto: { src: retratoJose, alt: 'Retrato del Dr. José López' },
+    fotoPerfil: { src: perfilJose, alt: 'Retrato del Dr. José López' },
     especialidad: 'Odontología Restauradora Avanzada',
     cedula: '10640339',
     titulo:
@@ -74,6 +88,7 @@ export const odontologos: Odontologo[] = [
     ],
     trayectoriaEnLista: true,
     tratamientos: ['implantologia', 'rehabilitacion-oral'],
+    reel: { url: 'https://www.instagram.com/reel/DVe1stmAdAA/', titulo: 'Conoce al Dr. José López' },
   },
 ];
 
@@ -110,7 +125,7 @@ export const preguntasFrecuentes: PreguntaFrecuente[] = [
     seccion: 'inicio',
     orden: 2,
     pregunta: '¿Necesito llevar algo?',
-    respuesta: 'Si tienes radiografías o estudios previos, tráelos. Si no, los tomamos aquí mismo en la clínica.',
+    respuesta: 'No es necesario que traigas nada. Si tienes radiografías o estudios previos, tráelos.',
   },
   {
     seccion: 'inicio',
@@ -270,14 +285,21 @@ export const pasosPrimeraVisita: PasoPrimeraVisita[] = [
   },
 ];
 
-export const reelPrimeraVisita = {
+// Con `video` (MP4 en la carpeta de medios) el reel arranca solo al llegar a la sección.
+export const reelPrimeraVisita: ReelPresentacion & { subtitulo: string } = {
   url: 'https://www.instagram.com/p/DZMJcDMgbOx/',
   titulo: 'Así es tu primera consulta',
   subtitulo: 'Vélo en un minuto · @inspira_estudiodental',
 };
 
 export const instalaciones: Instalacion[] = [
-  { tipo: 'video', titulo: 'Recorrido por la clínica', subtitulo: 'Conoce nuestras instalaciones' },
+  {
+    tipo: 'video',
+    titulo: 'Recorrido por la clínica',
+    subtitulo: 'Conoce nuestras instalaciones',
+    video: 'tour.mp4',
+    media: { src: portadaTour, alt: 'Recepción de Inspira Estudio Dental' },
+  },
   { tipo: 'foto', titulo: 'Microscopio clínico', subtitulo: 'Mayor magnificación y detalle', icono: 'endodoncia' },
   { tipo: 'foto', titulo: 'Escáner intraoral 3D', subtitulo: 'Analiza tus dientes y mordida', icono: 'rehabilitacion-oral' },
   { tipo: 'foto', titulo: 'Radiografías', subtitulo: 'Un diagnóstico más preciso', icono: 'valoracion-diagnostico' },

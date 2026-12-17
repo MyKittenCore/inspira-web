@@ -6,8 +6,9 @@ import TratamientoCard from '@/components/cards/TratamientoCard.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getOdontologos, getTratamientos, type Odontologo } from '@/lib/cms';
+import { esImagenLocal, getOdontologos, getTratamientos, type Odontologo } from '@/lib/cms';
 import { whatsappUrl } from '@/lib/whatsapp';
+import { equipoHref } from '@/lib/site';
 
 export async function getStaticPaths() {
   const odontologos = await getOdontologos();
@@ -19,6 +20,8 @@ interface Props {
 }
 
 const { odontologo: o } = Astro.props;
+// El perfil usa el recorte cuadrado si existe; la tarjeta siempre usa el retrato vertical.
+const retrato = o.fotoPerfil ?? o.foto;
 const tratamientos = (await getTratamientos()).filter((t) => o.tratamientos.includes(t.slug));
 const datos = [
   { etiqueta: 'Cédula profesional', valor: o.cedula },
@@ -42,18 +45,27 @@ const persona = {
 
   <section class="perfil" aria-labelledby="perfil-title">
     <div class="container layout">
-      <a class="volver" href="/equipo">
+      <a class="volver" href={equipoHref}>
         <Icon name="flecha" size={14} class="volver-icon" /> Volver al equipo
       </a>
 
-      <div class="foto">
+      <div class:list={['foto', { 'foto--recorte': o.fotoPerfil }]}>
         {
-          o.foto ? (
+          retrato && esImagenLocal(retrato) ? (
             <Image
-              src={o.foto.src}
-              alt={o.foto.alt}
-              width={o.foto.width ?? 880}
-              height={o.foto.height ?? 1040}
+              src={retrato.src}
+              alt={retrato.alt}
+              width={880}
+              widths={[440, 880]}
+              sizes="(min-width: 1024px) 440px, 100vw"
+              loading="eager"
+            />
+          ) : retrato ? (
+            <Image
+              src={retrato.src}
+              alt={retrato.alt}
+              width={retrato.width ?? 880}
+              height={retrato.height ?? 1040}
               widths={[440, 880]}
               sizes="(min-width: 1024px) 440px, 100vw"
               loading="eager"
@@ -161,10 +173,11 @@ const persona = {
   }
 
   .volver:hover {
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .foto {
+    position: relative;
     display: grid;
     place-items: center;
     height: 280px;
@@ -177,9 +190,18 @@ const persona = {
   }
 
   .foto :global(img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* Retratos verticales: el encuadre se centra en la cara, no en el torso */
+    object-position: 50% 22%;
+  }
+
+  /* El recorte cuadrado ya deja la cabeza arriba: se ancla ahí para no cortarla en mobile */
+  .foto--recorte :global(img) {
+    object-position: 50% 0%;
   }
 
   .info {
@@ -192,7 +214,7 @@ const persona = {
     font-weight: var(--fw-semibold);
     font-size: 30px;
     line-height: 1.2;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .titulo {
@@ -208,7 +230,7 @@ const persona = {
     gap: 10px;
     padding: 18px 20px;
     border-radius: 10px;
-    background: #fff;
+    background: var(--color-surface);
     line-height: 1.5;
   }
 
@@ -266,7 +288,7 @@ const persona = {
     font-weight: var(--fw-medium);
     font-size: 26px;
     line-height: 1.4;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .grid {

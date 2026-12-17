@@ -64,7 +64,10 @@ const year = new Date().getFullYear();
     </div>
 
     <div class="legal">
-      <p>© {year} {clinic.name}<span class="only-mobile"> · <a href="/aviso-de-privacidad">Aviso de privacidad</a></span></p>
+      <p>
+        © {year} {clinic.name} · COFEPRIS {clinic.cofepris}
+        <span class="only-mobile">{" "}· <a href="/aviso-de-privacidad">Aviso de privacidad</a></span>
+      </p>
       <p class="legal-links only-desktop">
         <a href="/aviso-de-privacidad">Aviso de privacidad</a>
         <a href="/terminos-de-uso">Términos de uso</a>
@@ -74,10 +77,16 @@ const year = new Date().getFullYear();
 </footer>
 
 <style>
+  /* Pie mobile de Figma: negro de marca, fijo (no cambia con el tema) */
   .site-footer {
-    background: var(--color-ink);
+    background: #111318;
     color: #fff;
     padding: 40px 0 32px;
+  }
+
+  /* En modo oscuro el negro se confunde con el fondo: se usa el azul del pie de desktop */
+  :global(:root[data-theme='dark']) .site-footer {
+    background: var(--color-blue);
   }
 
   .col-brand {
@@ -125,7 +134,11 @@ const year = new Date().getFullYear();
     margin-top: 20px;
     font-weight: var(--fw-light);
     font-size: 11px;
-    color: var(--color-muted);
+    color: #5b6273;
+  }
+
+  :global(:root[data-theme='dark']) .legal {
+    color: var(--color-contrast-blue);
   }
 
   .legal a:hover {

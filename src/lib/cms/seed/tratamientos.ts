@@ -1,6 +1,7 @@
 // Tratamientos tomados de la propuesta en Figma (listado, detalle de ortodoncia y
 // detalle de diseño de sonrisa). Los demás aún no tienen contenido de detalle: su
 // página muestra el resumen y el cierre a WhatsApp hasta que la clínica lo entregue.
+import { secciones } from '../../version';
 import type { Reel, Tratamiento } from '../types';
 
 const COMO_SABER_QUE_NECESITO =
@@ -9,7 +10,7 @@ const COMO_SABER_QUE_NECESITO =
 export const tratamientos: Tratamiento[] = [
   {
     slug: 'diseno-de-sonrisa',
-    nombre: 'Diseño de sonrisa',
+    nombre: 'Diseño de sonrisa digital',
     resumen:
       'Tratamiento integral: varias fases de rehabilitación que terminan en ortodoncia. Te acompañamos en todo el proceso.',
     icono: 'rehabilitacion-oral',
@@ -112,7 +113,7 @@ export const tratamientos: Tratamiento[] = [
   {
     slug: 'ortodoncia',
     nombre: 'Ortodoncia',
-    resumen: 'Brackets y alineadores para corregir la posición de los dientes y la mordida.',
+    resumen: 'Brackets, alineadores invisibles y ortopedia infantil para corregir la posición de los dientes y la mordida.',
     icono: 'ortodoncia',
     prioritario: true,
     destacado: true,
@@ -120,7 +121,7 @@ export const tratamientos: Tratamiento[] = [
     detalle: {
       nombreEnFrase: 'ortodoncia',
       descripcion:
-        'Alineamos tus dientes y corregimos la mordida con brackets o alineadores transparentes, según lo que tu caso necesite.',
+        'Alineamos tus dientes y corregimos la mordida con brackets metálicos o estéticos, alineadores invisibles u ortopedia maxilar, en niños y adultos, según lo que tu caso necesite.',
       datos: [
         { etiqueta: 'Duración', valor: '12 a 24 meses' },
         { etiqueta: 'Sesiones', valor: 'Cada 4 semanas' },
@@ -129,18 +130,36 @@ export const tratamientos: Tratamiento[] = [
       consiste: [
         'La ortodoncia corrige la posición de los dientes y la forma en que muerdes. Con una fuerza suave y constante, los dientes se van desplazando hasta llegar a la posición correcta.',
         'No es sólo estética: una mordida bien alineada reparte mejor la fuerza al masticar, facilita la limpieza y previene desgastes y dolores de mandíbula a largo plazo.',
+        'Atendemos a niños y adultos: desde la ortopedia maxilar infantil, que guía el crecimiento de los maxilares, hasta la ortodoncia que prepara y acompaña una cirugía ortognática. También tratamos el dolor articular de la mandíbula (ATM) con guardas oclusales, contamos con terapia láser y fotobiomodulación, y damos segundas opiniones y retratamientos si ya tuviste ortodoncia antes.',
       ],
       paraTi: [
         'Tus dientes están apiñados o separados',
         'Sientes que muerdes de forma despareja',
         'Te cuesta limpiar bien entre los dientes',
         'Quieres mejorar la estética de tu sonrisa',
+        'Sientes dolor o chasquidos en la mandíbula',
+        'Tu hijo o hija necesita guiar el crecimiento de sus maxilares',
+        'Ya usaste ortodoncia y tus dientes se movieron, o quieres una segunda opinión',
+      ],
+      // Lo que abarca la ortodoncia en la clínica, según la Dra. Abi Moreno.
+      servicios: [
+        'Brackets metálicos y estéticos',
+        'Alineadores invisibles',
+        'Valoración y diagnóstico dental',
+        'Ortodoncia para cirugía ortognática',
+        'Ortopedia maxilar infantil',
+        'Ortodoncia infantil y para adultos',
+        'Guardas oclusales',
+        'Tratamiento de dolor articular (ATM)',
+        'Terapia láser y fotobiomodulación',
+        'Segunda opinión y retratamientos',
       ],
       integral: false,
       pasos: [
         {
-          titulo: 'Valoración',
-          descripcion: 'Revisamos tu boca, tomamos radiografías y definimos si necesitas brackets o alineadores.',
+          titulo: 'Valoración y diagnóstico',
+          descripcion:
+            'Revisamos tu boca, tu mordida y tu mandíbula, tomamos radiografías y definimos el tratamiento: brackets, alineadores u ortopedia.',
         },
         {
           titulo: 'Plan de tratamiento',
@@ -178,18 +197,19 @@ export const tratamientos: Tratamiento[] = [
       reelsDescripcion: 'Reels de nuestro Instagram con los cuidados de la ortodoncia en el día a día.',
       preguntas: [
         {
-          pregunta: '¿Cuánto dura un tratamiento de ortodoncia?',
+          pregunta: '¿Tengo que usar brackets toda mi vida?',
           respuesta:
-            'Depende de cada caso. En promedio, entre 12 y 24 meses. En la valoración inicial te damos un rango estimado según tu diagnóstico.',
+            'No. Los brackets se utilizan durante el tiempo necesario para corregir tu sonrisa. Al finalizar, deberás utilizar retenedores para mantener los resultados.',
         },
         {
-          pregunta: '¿Duele ponerse brackets?',
+          pregunta: '¿Necesito extraerme dientes para realizar ortodoncia?',
           respuesta:
-            'La colocación no duele. Los primeros días sientes presión y molestia al masticar, que cede en dos o tres días.',
+            'No siempre. Las extracciones dependen del espacio disponible, la posición dental y las características de tu rostro y mordida.',
         },
         {
-          pregunta: '¿Puedo comer normal con brackets?',
-          respuesta: 'Casi todo, evitando lo muy duro y lo pegajoso: hielo, nueces, caramelos y chicles.',
+          pregunta: '¿Cómo sé si necesito ortodoncia?',
+          respuesta:
+            'Si tienes dientes encimados, espacios, problemas de mordida o dificultades para masticar, es recomendable acudir con un especialista para una valoración.',
         },
       ],
     },
@@ -268,7 +288,7 @@ export const tratamientos: Tratamiento[] = [
   },
   {
     slug: 'endodoncia',
-    nombre: 'Endodoncia',
+    nombre: 'Endodoncia microscópica',
     resumen: 'Tratamiento de conductos para conservar la pieza dental y eliminar el dolor.',
     icono: 'endodoncia',
     prioritario: false,
@@ -295,23 +315,67 @@ export const tratamientos: Tratamiento[] = [
   },
 ];
 
-// Sin URL todavía: la tarjeta se muestra sin reproductor hasta que se enlace el reel.
+// Reels de Instagram. `educativo`: "Conoce sobre los tratamientos" (apartado Tratamientos);
+// `cuidados`: consejos en el detalle de cada tratamiento. Los de ortodoncia son los de la
+// clínica; los demás, sin URL todavía, se ven con el relleno del diseño (sólo versión completa).
 export const reels: Reel[] = [
-  { tema: 'Cómo cuidar tus brackets', tratamiento: 'ortodoncia' },
-  { tema: 'Mantén tu blanqueamiento por más tiempo', tratamiento: 'blanqueamiento-dental' },
-  { tema: 'La técnica correcta de cepillado', tratamiento: 'prevencion-dental' },
-  { tema: 'Cuidados después de un implante', tratamiento: 'implantologia' },
-  { tema: 'Qué comer con brackets nuevos', tratamiento: 'ortodoncia' },
-  { tema: 'Limpieza con cepillo interdental', tratamiento: 'ortodoncia' },
-  { tema: 'Cómo se planea un diseño de sonrisa', tratamiento: 'diseno-de-sonrisa' },
-  { tema: 'Qué son las carillas y cuándo se usan', tratamiento: 'diseno-de-sonrisa' },
-  { tema: 'Por qué la ortodoncia va al final', tratamiento: 'diseno-de-sonrisa' },
+  {
+    tema: 'Qué hace una ortodoncista, con la Dra. Abi Moreno',
+    tratamiento: 'ortodoncia',
+    tipo: 'educativo',
+    url: 'https://www.instagram.com/reels/DVZvdpcD0gp/',
+  },
+  {
+    tema: 'Mandíbula inferior adelantada: cómo ayuda la ortodoncia',
+    tratamiento: 'ortodoncia',
+    tipo: 'educativo',
+    url: 'https://www.instagram.com/reels/Ddjbu2iBNLs/',
+  },
+  {
+    tema: 'Alineadores invisibles: sonríe sin brackets',
+    tratamiento: 'ortodoncia',
+    tipo: 'educativo',
+    url: 'https://www.instagram.com/reels/Dc31_HYv3Db/',
+  },
+  {
+    tema: '¿Brackets o alineadores?',
+    tratamiento: 'ortodoncia',
+    tipo: 'educativo',
+    url: 'https://www.instagram.com/reels/DbWOWmVh7cr/',
+  },
+  {
+    tema: 'Usa tus retenedores con constancia',
+    tratamiento: 'ortodoncia',
+    tipo: 'cuidados',
+    url: 'https://www.instagram.com/reels/Dee5CHStOSI/',
+  },
+  {
+    tema: 'Cómo limpiar tus brackets',
+    tratamiento: 'ortodoncia',
+    tipo: 'cuidados',
+    url: 'https://www.instagram.com/reels/DbENGQKpQhQ/',
+  },
+  {
+    tema: '5 tips para cuidar tus alineadores',
+    tratamiento: 'ortodoncia',
+    tipo: 'cuidados',
+    url: 'https://www.instagram.com/reels/DbKHk55Bra3/',
+  },
+  { tema: 'Mantén tu blanqueamiento por más tiempo', tratamiento: 'blanqueamiento-dental', tipo: 'cuidados' },
+  { tema: 'La técnica correcta de cepillado', tratamiento: 'prevencion-dental', tipo: 'cuidados' },
+  { tema: 'Cuidados después de un implante', tratamiento: 'implantologia', tipo: 'cuidados' },
+  { tema: 'Cómo se planea un diseño de sonrisa', tratamiento: 'diseno-de-sonrisa', tipo: 'educativo' },
+  { tema: 'Qué son las carillas y cuándo se usan', tratamiento: 'diseno-de-sonrisa', tipo: 'educativo' },
+  { tema: 'Por qué la ortodoncia va al final', tratamiento: 'diseno-de-sonrisa', tipo: 'educativo' },
 ];
 
 export const preguntasTratamientos = [
   {
     pregunta: '¿Cómo sé cuál es el tratamiento que necesito?',
-    respuesta: `${COMO_SABER_QUE_NECESITO} Si quieres una idea antes de venir, responde el cuestionario de orientación y te decimos qué podría ayudarte.`,
+    // Sin cuestionario publicado (activación) no se menciona.
+    respuesta: secciones.cuestionario
+      ? `${COMO_SABER_QUE_NECESITO} Si quieres una idea antes de venir, responde el cuestionario de orientación y te decimos qué podría ayudarte.`
+      : COMO_SABER_QUE_NECESITO,
   },
   // Respuestas provisionales: la propuesta sólo traía la pregunta. Validar con la clínica.
   {

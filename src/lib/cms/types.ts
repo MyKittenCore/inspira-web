@@ -76,6 +76,8 @@ export interface DetalleTratamiento {
   datos: DatoRapido[];
   consiste: string[];
   paraTi: string[];
+  /** "Lo que incluye": servicios que abarca el tratamiento (p. ej. brackets, alineadores…). */
+  servicios?: string[];
   /** Integral = el proceso se presenta como fases encadenadas (diseño de sonrisa, EP-20). */
   integral: boolean;
   pasos: Paso[];
@@ -91,8 +93,15 @@ export interface Reel {
   tema: string;
   /** slug del tratamiento al que pertenece. */
   tratamiento: string;
+  /**
+   * Dónde se muestra: 'educativo' (qué es, datos curiosos) va en "Conoce sobre los
+   * tratamientos" del apartado Tratamientos; 'cuidados' (tips) va en el detalle del tratamiento.
+   */
+  tipo: TipoReel;
   url?: string;
 }
+
+export type TipoReel = 'educativo' | 'cuidados';
 
 /** [panel] Colección `odontologos`: tarjeta del equipo (EP-06) y perfil individual (EP-10). */
 export interface Odontologo {
@@ -101,7 +110,10 @@ export interface Odontologo {
   /** Especialidad corta para la tarjeta. */
   especialidad: string;
   cedula: string;
-  foto?: Imagen;
+  /** URL del panel o, en el contenido local, retrato importado de src/assets/img/equipo. */
+  foto?: Imagen | ImagenLocal;
+  /** Recorte cuadrado para la página de perfil; si falta, el perfil usa `foto`. */
+  fotoPerfil?: Imagen | ImagenLocal;
   /** Descripción profesional del perfil, p. ej. "Cirujana Dentista especialista en ortodoncia". */
   titulo: string;
   /** Para el botón y el mensaje: "la Dra. Moreno", "el Dr. López". */
@@ -114,6 +126,28 @@ export interface Odontologo {
   trayectoriaEnLista: boolean;
   /** slugs de los tratamientos que realiza. */
   tratamientos: string[];
+  /** Reel de presentación que acompaña su tarjeta (Figma › Card · Especialista con reel). */
+  reel?: ReelPresentacion;
+}
+
+/**
+ * Reel con su enlace de Instagram y, opcional, el mismo vídeo en MP4 propio. Con el MP4 el
+ * reel se reproduce solo y se puede pausar desde la página; sin él se usa el reproductor de
+ * Instagram, que no lo permite.
+ */
+export interface ReelPresentacion {
+  url: string;
+  titulo: string;
+  /** Archivo MP4 en la carpeta de medios (p. ej. "reel-abi-moreno.mp4") o URL completa. */
+  video?: string;
+  /** Portada del MP4 mientras carga (archivo en la carpeta de medios o URL). */
+  poster?: string;
+}
+
+/** Imagen importada de src/assets: Astro conoce sus medidas y la optimiza al construir. */
+export interface ImagenLocal {
+  src: ImageMetadata;
+  alt: string;
 }
 
 /** [panel] Colección `casos`. Toda foto publicada requiere consentimiento (RN-02). */
@@ -174,7 +208,9 @@ export interface Instalacion {
   titulo: string;
   subtitulo: string;
   icono?: IconoEspecialidad;
-  media?: Imagen;
+  media?: Imagen | ImagenLocal;
+  /** Sólo en tipo 'video': archivo en PUBLIC_MEDIA_URL (p. ej. tour.mp4). `media` es su portada. */
+  video?: string;
 }
 
 export interface Valor {

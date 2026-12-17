@@ -1,0 +1,572 @@
+---
+// Reproductor de vídeo con controles propios de la marca (el Figma no define uno): portada
+// con botón grande de reproducir; al empezar, barra con reproducir/pausa, tiempo, progreso
+// (el indicador es el isotipo de Inspira), sonido y pantalla completa. Los controles se
+// ocultan tras unos segundos sin mover el cursor mientras se reproduce.
+// El vídeo se descarga sólo al pulsar reproducir (preload="none"), o al llegar a él con
+// `autoplay`: entonces arranca en silencio (los navegadores sólo permiten así la reproducción
+// automática) con un botón "Activar sonido", se pausa solo al salir de la vista y se reanuda al
+// volver, salvo que la persona lo haya pausado. Sin autoplay con movimiento reducido o ahorro de datos.
+import { Image } from 'astro:assets';
+import Icon from '@/components/ui/Icon.astro';
+import isotipo from '@/assets/brand/isotipo-azul.svg?url';
+import { esImagenLocal, type Imagen, type ImagenLocal } from '@/lib/cms';
+
+interface Props {
+  src: string;
+  titulo: string;
+  subtitulo?: string;
+  etiqueta?: string;
+  portada?: Imagen | ImagenLocal;
+  /** Se reproduce solo (en silencio) al llegar a la vista. */
+  autoplay?: boolean;
+  class?: string;
+}
+
+const { src, titulo, subtitulo, etiqueta = 'Vídeo', portada, autoplay = false, class: className } = Astro.props;
+const widths = [700, 1280, 2560];
+const sizes = '(min-width: 1024px) 1280px, 100vw';
+---
+
+<div
+  class:list={['vp', 'is-pausado', className]}
+  data-vp
+  data-vp-autoplay={autoplay ? '' : undefined}
+  style={`--vp-thumb: url("${isotipo}")`}>
+  {
+    portada &&
+      (esImagenLocal(portada) ? (
+        <Image src={portada.src} alt={portada.alt} widths={widths} sizes={sizes} class="vp-portada" />
+      ) : (
+        <Image
+          src={portada.src}
+          alt={portada.alt}
+          width={portada.width ?? 1280}
+          height={portada.height ?? 720}
+          widths={widths}
+          sizes={sizes}
+          class="vp-portada"
+        />
+      ))
+  }
+  <video class="vp-video" data-vp-video data-src={src} playsinline preload="none" hidden></video>
+
+  <div class="vp-intro">
+    <span class="vp-velo" aria-hidden="true"></span>
+    <span class="vp-tag">{etiqueta}</span>
+    <button class="vp-play" type="button" data-vp-start aria-label={`Reproducir: ${titulo}`}>
+      <Icon name="play" size={40} />
+    </button>
+    <span class="vp-caption">
+      <strong>{titulo}</strong>
+      {subtitulo && <span>{subtitulo}</span>}
+    </span>
+  </div>
+
+  <button class="vp-aviso-sonido" type="button" data-vp-aviso hidden>
+    <Icon name="silencio" size={18} /> Activar sonido
+  </button>
+
+  <div class="vp-controles" data-vp-controles hidden>
+    <input
+      class="vp-progreso"
+      type="range"
+      min="0"
+      max="1000"
+      step="1"
+      value="0"
+      aria-label={`Progreso de ${titulo}`}
+      data-vp-progreso
+    />
+    <div class="vp-fila">
+      <button class="vp-btn" type="button" data-vp-toggle aria-label="Reproducir">
+        <span class="vp-i vp-i-play"><Icon name="play" size={24} /></span>
+        <span class="vp-i vp-i-pausa"><Icon name="pausa" size={24} /></span>
+      </button>
+      <span class="vp-tiempo" data-vp-tiempo>0:00 / 0:00</span>
+      <span class="vp-espacio"></span>
+      <button class="vp-btn" type="button" data-vp-sonido aria-label="Silenciar">
+        <span class="vp-i vp-i-volumen"><Icon name="volumen" size={24} /></span>
+        <span class="vp-i vp-i-silencio"><Icon name="silencio" size={24} /></span>
+      </button>
+      <button class="vp-btn" type="button" data-vp-pantalla aria-label="Pantalla completa">
+        <Icon name="pantalla-completa" size={22} />
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const formato = (s: number) => {
+    if (!Number.isFinite(s)) return '0:00';
+    const m = Math.floor(s / 60);
+    return `${m}:${Math.floor(s % 60)
+      .toString()
+      .padStart(2, '0')}`;
+  };
+
+  for (const vp of document.querySelectorAll<HTMLElement>('[data-vp]')) {
+    const video = vp.querySelector<HTMLVideoElement>('[data-vp-video]');
+    const start = vp.querySelector<HTMLButtonElement>('[data-vp-start]');
+    const controles = vp.querySelector<HTMLElement>('[data-vp-controles]');
+    const progreso = vp.querySelector<HTMLInputElement>('[data-vp-progreso]');
+    const toggle = vp.querySelector<HTMLButtonElement>('[data-vp-toggle]');
+    const sonido = vp.querySelector<HTMLButtonElement>('[data-vp-sonido]');
+    const pantalla = vp.querySelector<HTMLButtonElement>('[data-vp-pantalla]');
+    const tiempo = vp.querySelector<HTMLElement>('[data-vp-tiempo]');
+    const aviso = vp.querySelector<HTMLButtonElement>('[data-vp-aviso]');
+    if (!video || !start || !controles || !progreso || !toggle || !sonido || !pantalla || !tiempo || !aviso) continue;
+
+    let arrastrando = false;
+    let espera: number | undefined;
+
+    // Mientras se reproduce, los controles se ocultan tras 2.5 s sin actividad.
+    const actividad = () => {
+      vp.classList.remove('is-inactivo');
+      clearTimeout(espera);
+      if (!video.paused) espera = window.setTimeout(() => vp.classList.add('is-inactivo'), 2500);
+    };
+
+    const pintar = () => {
+      const d = video.duration;
+      if (!arrastrando && d) progreso.value = String(Math.round((video.currentTime / d) * 1000));
+      vp.style.setProperty('--vp-pct', `${Number(progreso.value) / 10}%`);
+      tiempo.textContent = `${formato(video.currentTime)} / ${formato(d)}`;
+    };
+
+    // Pausa hecha por el propio reproductor al salir de la vista (no por la persona).
+    let pausaAuto = false;
+    const alternar = () => {
+      pausaAuto = false;
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+    };
+
+    const silenciar = (muted: boolean) => {
+      video.muted = muted;
+      vp.classList.toggle('is-silencio', muted);
+      sonido.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar');
+      if (!muted) aviso.hidden = true;
+    };
+
+    const iniciar = (automatico: boolean) => {
+      if (!video.src) video.src = video.dataset.src ?? '';
+      video.hidden = false;
+      controles.hidden = false;
+      vp.classList.add('is-iniciado');
+      silenciar(automatico);
+      aviso.hidden = !automatico;
+      video.play().catch(() => {
+        // Si el navegador no deja reproducir, se vuelve a la portada.
+        if (automatico) {
+          video.hidden = true;
+          controles.hidden = true;
+          aviso.hidden = true;
+          vp.classList.remove('is-iniciado');
+        }
+      });
+    };
+
+    start.addEventListener('click', () => {
+      iniciar(false);
+      toggle.focus({ preventScroll: true });
+    });
+
+    toggle.addEventListener('click', alternar);
+    video.addEventListener('click', alternar);
+    aviso.addEventListener('click', () => silenciar(false));
+
+    const conexion = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (
+      vp.hasAttribute('data-vp-autoplay') &&
+      !matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      !conexion?.saveData
+    ) {
+      new IntersectionObserver(
+        ([entrada]) => {
+          if (entrada.isIntersecting) {
+            if (!vp.classList.contains('is-iniciado')) iniciar(true);
+            else if (pausaAuto && video.paused) {
+              pausaAuto = false;
+              video.play().catch(() => {});
+            }
+          } else if (!video.paused) {
+            pausaAuto = true;
+            video.pause();
+          }
+        },
+        { threshold: 0.5 },
+      ).observe(vp);
+    }
+
+    video.addEventListener('play', () => {
+      vp.classList.remove('is-pausado');
+      toggle.setAttribute('aria-label', 'Pausar');
+      actividad();
+    });
+    video.addEventListener('pause', () => {
+      vp.classList.add('is-pausado');
+      toggle.setAttribute('aria-label', 'Reproducir');
+      actividad();
+    });
+    video.addEventListener('timeupdate', pintar);
+    video.addEventListener('loadedmetadata', pintar);
+
+    progreso.addEventListener('input', () => {
+      arrastrando = true;
+      if (video.duration) video.currentTime = (Number(progreso.value) / 1000) * video.duration;
+      pintar();
+    });
+    progreso.addEventListener('change', () => {
+      arrastrando = false;
+    });
+
+    sonido.addEventListener('click', () => silenciar(!video.muted));
+
+    pantalla.addEventListener('click', () => {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else if (vp.requestFullscreen) vp.requestFullscreen().catch(() => {});
+      // iPhone sólo permite pantalla completa del propio vídeo (con sus controles nativos).
+      else (video as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen?.();
+    });
+
+    vp.addEventListener('pointermove', actividad);
+    vp.addEventListener('focusin', actividad);
+    vp.addEventListener('keydown', (e) => {
+      const t = e.target as HTMLElement;
+      if ((e.key === ' ' || e.key === 'k') && !t.closest('button, input') && vp.classList.contains('is-iniciado')) {
+        e.preventDefault();
+        alternar();
+      }
+    });
+  }
+</script>
+
+<style>
+  .vp {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: #fff;
+  }
+
+  .vp-portada,
+  .vp-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .vp :global(.vp-portada) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .vp-video {
+    object-fit: contain;
+    cursor: pointer;
+  }
+
+  /* global.css pone los vídeos en display: block, que anula el atributo hidden */
+  .vp-video[hidden],
+  .vp-controles[hidden] {
+    display: none;
+  }
+
+  .vp.is-iniciado .vp-intro,
+  .vp.is-iniciado :global(.vp-portada) {
+    display: none;
+  }
+
+  /* ---------- Portada ---------- */
+  .vp-velo {
+    position: absolute;
+    inset: auto 0 0;
+    height: 170px;
+    background: linear-gradient(180deg, rgb(27 38 128 / 0) 0%, rgb(27 38 128 / 0.9) 100%);
+  }
+
+  .vp-tag {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-blue);
+    font-weight: var(--fw-medium);
+    font-size: 12px;
+    line-height: normal;
+  }
+
+  .vp-play {
+    position: absolute;
+    top: calc(50% - 24px);
+    left: 50%;
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 68px;
+    padding-left: 4px;
+    border-radius: var(--radius-pill);
+    background: #fff;
+    color: var(--color-blue);
+    box-shadow: 0 6px 18px rgb(13 20 77 / 0.25);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .vp-play :global(.icon) {
+    width: 30px;
+    height: 30px;
+  }
+
+  .vp-play:hover,
+  .vp-play:focus-visible {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+
+  .vp-caption {
+    position: absolute;
+    left: 18px;
+    right: 18px;
+    bottom: 27px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .vp-caption strong {
+    font-weight: var(--fw-semibold);
+    font-size: 18px;
+    line-height: normal;
+  }
+
+  .vp-caption span {
+    font-size: 12px;
+    line-height: normal;
+    color: var(--color-light-blue);
+  }
+
+  /* Aviso de sonido tras la reproducción automática (en silencio) */
+  .vp-aviso-sonido {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px 8px 12px;
+    border-radius: var(--radius-pill);
+    background: rgb(255 255 255 / 0.94);
+    color: var(--color-blue);
+    font-weight: var(--fw-medium);
+    font-size: 13px;
+    line-height: 1;
+    box-shadow: 0 4px 14px rgb(13 20 77 / 0.25);
+    cursor: pointer;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .vp-aviso-sonido:hover,
+  .vp-aviso-sonido:focus-visible {
+    transform: scale(1.05);
+  }
+
+  .vp-aviso-sonido[hidden] {
+    display: none;
+  }
+
+  /* ---------- Controles ---------- */
+  .vp-controles {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 48px 12px 8px;
+    background: linear-gradient(180deg, rgb(13 20 77 / 0) 0%, rgb(13 20 77 / 0.85) 100%);
+    transition: opacity 0.3s var(--ease);
+  }
+
+  .vp.is-inactivo .vp-controles {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .vp.is-inactivo {
+    cursor: none;
+  }
+
+  .vp-fila {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .vp-espacio {
+    flex: 1;
+  }
+
+  .vp-btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-pill);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease);
+  }
+
+  .vp-btn:hover,
+  .vp-btn:focus-visible {
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .vp-i {
+    display: grid;
+  }
+
+  .vp-i-play,
+  .vp-i-silencio,
+  .vp.is-pausado .vp-i-pausa,
+  .vp.is-silencio .vp-i-volumen {
+    display: none;
+  }
+
+  .vp.is-pausado .vp-i-play,
+  .vp.is-silencio .vp-i-silencio {
+    display: grid;
+  }
+
+  .vp-tiempo {
+    margin-left: 4px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Barra de progreso: el indicador es el isotipo de Inspira sobre un círculo blanco */
+  .vp-progreso {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 30px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .vp-progreso:focus-visible {
+    outline: none;
+  }
+
+  .vp-progreso::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 3px;
+    background: linear-gradient(
+      to right,
+      var(--color-light-blue) var(--vp-pct, 0%),
+      rgb(255 255 255 / 0.35) var(--vp-pct, 0%)
+    );
+  }
+
+  .vp-progreso::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 30px;
+    height: 30px;
+    margin-top: -12.5px;
+    border-radius: 50%;
+    background: #fff var(--vp-thumb) center / 22px auto no-repeat;
+    box-shadow: 0 2px 8px rgb(13 20 77 / 0.45);
+    transition: transform 0.15s var(--ease);
+  }
+
+  .vp-progreso:hover::-webkit-slider-thumb,
+  .vp-progreso:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+
+  .vp-progreso:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 3px var(--color-light-blue),
+      0 2px 8px rgb(13 20 77 / 0.45);
+  }
+
+  .vp-progreso::-moz-range-track {
+    height: 5px;
+    border-radius: 3px;
+    background: rgb(255 255 255 / 0.35);
+  }
+
+  .vp-progreso::-moz-range-progress {
+    height: 5px;
+    border-radius: 3px;
+    background: var(--color-light-blue);
+  }
+
+  .vp-progreso::-moz-range-thumb {
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: #fff var(--vp-thumb) center / 22px auto no-repeat;
+    box-shadow: 0 2px 8px rgb(13 20 77 / 0.45);
+  }
+
+  .vp-progreso:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 3px var(--color-light-blue),
+      0 2px 8px rgb(13 20 77 / 0.45);
+  }
+
+  @media (min-width: 1024px) {
+    .vp-play {
+      width: 96px;
+      height: 96px;
+    }
+
+    .vp-play :global(.icon) {
+      width: 42px;
+      height: 42px;
+    }
+
+    .vp-caption {
+      left: 32px;
+      right: 32px;
+      bottom: 45px;
+    }
+
+    .vp-caption strong {
+      font-size: 28px;
+    }
+
+    .vp-caption span {
+      font-size: 15px;
+    }
+
+    .vp-controles {
+      padding: 64px 24px 14px;
+    }
+
+    .vp-tiempo {
+      font-size: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vp-play,
+    .vp-controles,
+    .vp-progreso::-webkit-slider-thumb {
+      transition: none;
+    }
+  }
+</style>

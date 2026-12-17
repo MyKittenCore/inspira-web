@@ -33,8 +33,9 @@ const pasos = [
   { icon: 'whatsapp', titulo: 'Escríbenos', texto: 'Toca el botón de WhatsApp desde cualquier página del sitio.' },
   {
     icon: 'telefono',
-    titulo: 'Llámanos',
-    texto: `Marca al ${clinic.phone.display} en nuestro horario de atención y te respondemos al momento.`,
+    titulo: 'O llámanos',
+    // El teléfono va resaltado (Figma 759:7552)
+    texto: ['Marca al ', clinic.phone.display, ' en nuestro horario de atención y te respondemos al momento.'],
   },
   { icon: 'horario', titulo: 'Te respondemos', texto: 'Lunes a sábado de 10:00 a 19:00 y domingos de 10:00 a 13:00.' },
   { icon: 'agenda', titulo: 'Agendamos', texto: 'Definimos día y hora para tu valoración, sin llenar ningún formulario.' },
@@ -170,7 +171,17 @@ const pasos = [
               </span>
               <span class="paso-body">
                 <strong>{p.titulo}</strong>
-                <span>{p.texto}</span>
+                <span>
+                  {typeof p.texto === 'string' ? (
+                    p.texto
+                  ) : (
+                    <>
+                      {p.texto[0]}
+                      <b class="dato">{p.texto[1]}</b>
+                      {p.texto[2]}
+                    </>
+                  )}
+                </span>
               </span>
             </li>
           ))
@@ -227,7 +238,7 @@ const pasos = [
     font-weight: var(--fw-medium);
     font-size: 24px;
     line-height: 1.4;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .rows {
@@ -241,7 +252,7 @@ const pasos = [
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .row :global(.icon) {
@@ -312,7 +323,7 @@ const pasos = [
     padding: 11px 22px 11px 18px;
     border-radius: var(--radius-pill);
     background: var(--color-bg-soft);
-    color: var(--color-blue);
+    color: var(--color-accent);
     font-weight: var(--fw-medium);
     font-size: 13px;
     line-height: 1.5;
@@ -320,7 +331,7 @@ const pasos = [
   }
 
   .social-list a:hover {
-    background: #d3f0fc;
+    background: color-mix(in srgb, var(--color-bg-soft) 80%, var(--color-light-blue));
   }
 
   /* ---------- Reseñas ---------- */
@@ -363,7 +374,7 @@ const pasos = [
     padding: 20px;
     border-radius: var(--radius-sm);
     background: var(--color-bg-soft);
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .paso-icon {
@@ -381,6 +392,11 @@ const pasos = [
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+
+  .paso-body .dato {
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
   }
 
   .pasos-actions {

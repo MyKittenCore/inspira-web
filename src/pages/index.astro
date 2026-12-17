@@ -12,6 +12,7 @@ import Ubicacion from '@/components/home/Ubicacion.astro';
 import CuestionarioBanner from '@/components/sections/CuestionarioBanner.astro';
 import FaqBlock from '@/components/sections/FaqBlock.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { esActivacion, secciones } from '@/lib/version';
 import {
   getCasos,
   getCategoriasCaso,
@@ -20,28 +21,36 @@ import {
   getPreguntasFrecuentes,
   getResenas,
   getTratamientosDestacados,
+  getTratamientosProximamente,
 } from '@/lib/cms';
 
-const [tratamientos, odontologos, casos, resenas, faq] = await Promise.all([
+const [tratamientos, proximamente, odontologos, casos, resenas, faq] = await Promise.all([
   getTratamientosDestacados(),
+  getTratamientosProximamente(),
   getOdontologos(),
-  getCasos(),
+  secciones.casos ? getCasos() : [],
   getResenas(),
   getPreguntasFrecuentes('inicio'),
 ]);
 const contenido = getContenidoInicio();
 ---
 
-<BaseLayout description="Estudio dental en Col. del Valle, CDMX. Diseño de sonrisa, ortodoncia y tratamientos con especialistas propios, diagnóstico preciso y tecnología. Agenda tu valoración por WhatsApp.">
+<BaseLayout
+  description={esActivacion
+    ? 'Estudio dental en Col. del Valle, CDMX. Ortodoncia con especialistas propios, diagnóstico preciso y tecnología. Agenda tu valoración por WhatsApp.'
+    : 'Estudio dental en Col. del Valle, CDMX. Diseño de sonrisa, ortodoncia y tratamientos con especialistas propios, diagnóstico preciso y tecnología. Agenda tu valoración por WhatsApp.'}
+>
   <Hero />
   <Cifras cifras={contenido.cifras} />
-  <TratamientosDestacados tratamientos={tratamientos} />
-  <CuestionarioBanner />
+  <TratamientosDestacados tratamientos={tratamientos} proximamente={proximamente} />
+  {secciones.cuestionario && <CuestionarioBanner />}
   <PrimeraVisita pasos={contenido.pasosPrimeraVisita} reel={contenido.reelPrimeraVisita} />
   <Nosotros mision={contenido.mision} vision={contenido.vision} valores={contenido.valores} />
   <EquipoPreview odontologos={odontologos} />
-  <CasosPreview casos={casos} categorias={getCategoriasCaso()} />
-  <Instalaciones instalaciones={contenido.instalaciones} />
+  {secciones.casos && <CasosPreview casos={casos} categorias={getCategoriasCaso()} />}
+  {/* Sólo las instalaciones con contenido real (vídeo o foto); las demás eran espacios del
+      diseño a la espera de fotos. Hoy sólo está el recorrido, así que no hay carrusel. */}
+  <Instalaciones instalaciones={contenido.instalaciones.filter((i) => i.video || i.media)} />
   <Resenas resenas={resenas} />
   <Ubicacion />
   <FaqBlock

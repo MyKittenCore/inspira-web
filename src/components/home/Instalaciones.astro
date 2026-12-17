@@ -2,10 +2,15 @@
 // Figma › Nuestras instalaciones (EP-05, B-05). Galería de una diapositiva a la vez
 // (UI / Galería · Instalaciones Desktop 752:704 y Mobile 752:504): flechas que dan la
 // vuelta, contador "n / total", puntos y deslizamiento con el dedo.
+// La diapositiva de vídeo (recorrido) usa el reproductor de la marca (VideoMarca) en 16:9;
+// se pausa al pasar a otra diapositiva. Con una sola diapositiva no hay flechas, puntos ni
+// contador: sólo se ve el vídeo.
 import { Image } from 'astro:assets';
 import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
 import Icon from '@/components/ui/Icon.astro';
-import type { Instalacion } from '@/lib/cms';
+import VideoMarca from '@/components/ui/VideoMarca.astro';
+import { esImagenLocal, type Instalacion } from '@/lib/cms';
+import { mediaUrl } from '@/lib/site';
 
 interface Props {
   instalaciones: Instalacion[];
@@ -13,6 +18,7 @@ interface Props {
 
 const { instalaciones } = Astro.props;
 const total = instalaciones.length;
+const carrusel = total > 1;
 const frase = 'Creamos una experiencia dental donde la tecnología, el confort y cada detalle están pensados por y para ti.';
 const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a otro nivel';
 ---
@@ -30,50 +36,87 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
       <p class="head-side only-desktop">{tecnologia}.</p>
     </header>
 
-    <div class="gallery" data-gallery aria-roledescription="carrusel" aria-label="Instalaciones de la clínica">
+    <div
+      class:list={['gallery', { 'gallery--sola': !carrusel }]}
+      data-gallery
+      aria-roledescription={carrusel ? 'carrusel' : undefined}
+      aria-label="Instalaciones de la clínica"
+    >
       <div class="viewport">
         <ul class="track" data-track>
           {
             instalaciones.map((item, i) => (
-              <li class="slide" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${total}: ${item.titulo}`}>
-                {item.media && (
-                  <Image
-                    src={item.media.src}
-                    alt={item.media.alt}
-                    width={item.media.width ?? 1280}
-                    height={item.media.height ?? 520}
-                    widths={[700, 1280, 2560]}
-                    sizes="(min-width: 1024px) 1280px, 100vw"
-                    class="slide-img"
+              <li
+                class:list={['slide', { 'slide--video': item.tipo === 'video' && item.video }]}
+                aria-roledescription={carrusel ? 'diapositiva' : undefined}
+                aria-label={carrusel ? `${i + 1} de ${total}: ${item.titulo}` : item.titulo}
+              >
+                {item.tipo === 'video' && item.video ? (
+                  <VideoMarca
+                    autoplay
+                    src={mediaUrl(item.video)}
+                    titulo={item.titulo}
+                    subtitulo={item.subtitulo}
+                    portada={item.media}
                   />
-                )}
-                {item.tipo === 'video' ? (
-                  <span class="play" aria-hidden="true">
-                    <Icon name="reproducir" size={38} />
-                  </span>
                 ) : (
-                  !item.media && item.icono && <EspecialidadIcon name={item.icono} size={160} class="slide-icon" />
+                  <>
+                    {item.media &&
+                      (esImagenLocal(item.media) ? (
+                        <Image
+                          src={item.media.src}
+                          alt={item.media.alt}
+                          widths={[700, 1280, 2560]}
+                          sizes="(min-width: 1024px) 1280px, 100vw"
+                          class="slide-img"
+                        />
+                      ) : (
+                        <Image
+                          src={item.media.src}
+                          alt={item.media.alt}
+                          width={item.media.width ?? 1280}
+                          height={item.media.height ?? 520}
+                          widths={[700, 1280, 2560]}
+                          sizes="(min-width: 1024px) 1280px, 100vw"
+                          class="slide-img"
+                        />
+                      ))}
+                    {item.tipo === 'video' ? (
+                      <span class="play" aria-hidden="true">
+                        <Icon name="reproducir" size={38} />
+                      </span>
+                    ) : (
+                      !item.media && item.icono && <EspecialidadIcon name={item.icono} size={160} class="slide-icon" />
+                    )}
+                    <span class="veil" aria-hidden="true" />
+                    <span class="tag">{item.tipo === 'video' ? 'Vídeo' : 'Foto'}</span>
+                    <span class="caption">
+                      <strong>{item.titulo}</strong>
+                      <span>{item.subtitulo}</span>
+                    </span>
+                  </>
                 )}
-                <span class="veil" aria-hidden="true" />
-                <span class="tag">{item.tipo === 'video' ? 'Vídeo' : 'Foto'}</span>
-                <span class="count" aria-hidden="true">
-                  {i + 1} / {total}
-                </span>
-                <span class="caption">
-                  <strong>{item.titulo}</strong>
-                  <span>{item.subtitulo}</span>
-                </span>
+                {carrusel && (
+                  <span class="count" aria-hidden="true">
+                    {i + 1} / {total}
+                  </span>
+                )}
               </li>
             ))
           }
         </ul>
+        {carrusel && (
+          <>
         <button class="arrow arrow--prev" type="button" aria-label="Anterior" data-prev>
           <Icon name="flecha" size={24} />
         </button>
         <button class="arrow arrow--next" type="button" aria-label="Siguiente" data-next>
           <Icon name="flecha" size={24} />
         </button>
+          </>
+        )}
       </div>
+      {carrusel && (
       <div class="dots" role="group" aria-label="Elegir diapositiva">
         {
           instalaciones.map((item, i) => (
@@ -87,6 +130,7 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
           ))
         }
       </div>
+      )}
     </div>
 
     <blockquote class="quote only-mobile">{frase}</blockquote>
@@ -106,10 +150,13 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
       track.scrollTo({ left: next * track.clientWidth, behavior: 'smooth' });
     };
 
+    const videos = [...track.querySelectorAll<HTMLVideoElement>('video')];
+
     const sync = () => {
       const i = Math.round(track.scrollLeft / track.clientWidth);
       if (i === current) return;
       current = i;
+      for (const video of videos) if (!video.paused) video.pause();
       dots.forEach((d, n) => {
         d.classList.toggle('is-active', n === i);
         if (n === i) d.setAttribute('aria-current', 'true');
@@ -181,6 +228,21 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
     scroll-snap-align: start;
     background: linear-gradient(138deg, #9cc0e6 14.3%, #5e7fc7 85.7%);
     color: #fff;
+  }
+
+  /* Con una sola diapositiva (el recorrido) la galería se centra y se limita a 920 px:
+     en 16:9 mide ~518 px de alto, la altura de la diapositiva del Figma (520 px). */
+  .gallery--sola {
+    width: 100%;
+    max-width: 920px;
+    margin-inline: auto;
+  }
+
+  /* El recorrido se ve en 16:9, sin franjas negras */
+  .slide--video {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    background: #000;
   }
 
   .slide :global(.slide-img) {
@@ -275,6 +337,8 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
 
   .arrow {
     position: absolute;
+    /* Por encima del vídeo del recorrido mientras se reproduce */
+    z-index: 3;
     top: calc(50% - 24px);
     display: grid;
     place-items: center;
@@ -372,7 +436,7 @@ const tecnologia = 'La tecnología nos permite llevar tu experiencia dental a ot
       margin-top: 0;
     }
 
-    .slide {
+    .slide:not(.slide--video) {
       height: 520px;
       background: linear-gradient(163deg, #9cc0e6 14.3%, #5e7fc7 85.7%);
     }

@@ -1,7 +1,10 @@
 ---
-// Figma › Inspira en cifras (B-04).
+// Figma › Inspira en cifras (B-04). Bajo la intro va el sello con el número COFEPRIS de la
+// clínica (pedido de la clínica, no está en el Figma).
 import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
+import Icon from '@/components/ui/Icon.astro';
 import type { Cifra } from '@/lib/cms';
+import { clinic } from '@/lib/site';
 
 interface Props {
   cifras: Cifra[];
@@ -17,6 +20,13 @@ const { cifras } = Astro.props;
         <p class="eyebrow">Inspira en cifras</p>
         <h2 class="cifras-title" id="cifras-title">Experiencia que te da confianza</h2>
         <p class="cifras-lead">Más de una década atendiendo sonrisas.</p>
+        <div class="sello">
+          <Icon name="escudo" size={22} class="sello-icon" />
+          <div class="sello-body">
+            <p class="sello-num">COFEPRIS {clinic.cofepris}</p>{" "}
+            <p class="sello-text">Contamos con la documentación sanitaria formal ante COFEPRIS.</p>
+          </div>
+        </div>
       </div>
       <ul class="stats">
         {
@@ -47,10 +57,51 @@ const { cifras } = Astro.props;
     font-weight: var(--fw-medium);
     font-size: 26px;
     line-height: 1.25;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .cifras-lead {
+    font-weight: var(--fw-light);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  /* El sello llega hasta donde termina la línea "Experiencia que te da" del título (282 px a
+     26 px; 369 px a 34 px en desktop) y su texto es del tamaño del lead. */
+  .sello {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    max-width: 282px;
+    margin-top: 6px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-separator-soft);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+  }
+
+  .sello :global(.sello-icon) {
+    flex-shrink: 0;
+    color: var(--color-accent);
+  }
+
+  .sello-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .sello-num {
+    font-weight: var(--fw-semibold);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-accent);
+    overflow-wrap: anywhere;
+  }
+
+  .sello-text {
     font-weight: var(--fw-light);
     font-size: 14px;
     line-height: 1.6;
@@ -92,7 +143,7 @@ const { cifras } = Astro.props;
     font-weight: var(--fw-semibold);
     font-size: 38px;
     line-height: 1.05;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .stat-label {
@@ -124,6 +175,16 @@ const { cifras } = Astro.props;
     }
 
     .cifras-lead {
+      font-size: 15px;
+    }
+
+    .sello {
+      max-width: 369px;
+      padding: 16px 18px;
+    }
+
+    .sello-num,
+    .sello-text {
       font-size: 15px;
     }
 

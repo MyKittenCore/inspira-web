@@ -19,6 +19,11 @@
   --color-number-soft: #d4d7ef;
   --color-veil: rgb(17 19 24 / 0.5);
   --color-separator-soft: rgb(139 174 217 / 0.5);
+  /* Tarjetas y paneles sobre el fondo */
+  --color-surface: #ffffff;
+  /* Títulos, enlaces e iconos sobre fondo o tarjeta. #2736AD sigue siendo el relleno de
+     botones, pie y bloques azules en ambos temas. */
+  --color-accent: var(--color-blue);
 
   /* Rellenos provisionales mientras llega la fotografía del cliente */
   --gradient-media: linear-gradient(146deg, #8baed9 14.3%, #5e7fc7 85.7%);
@@ -53,6 +58,28 @@
   --header-h: 69px;
 
   --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/*
+ * Modo oscuro (botón del encabezado). No está en Figma: se deriva de la paleta. Cambian
+ * fondos, superficies, texto y bordes; los rellenos de marca (botones, pie, hero, bloques
+ * azules) se mantienen. El azul de acción como texto pasa a un azul más claro para
+ * conservar el contraste sobre fondo oscuro.
+ */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #0d1026;
+  --color-bg-soft: #141938;
+  --color-surface: #1a2046;
+  --color-ink: #e8ebf6;
+  --color-muted: #a9b0c7;
+  --color-grey: #363d6b;
+  --color-divider: #272d55;
+  --color-number-soft: #3b4377;
+  --color-accent: #9fb1ff;
+  --color-separator-soft: rgb(139 174 217 / 0.35);
+  --shadow-step: 0 8px 20px rgb(0 0 0 / 0.35);
+  --shadow-menu: 0 16px 32px rgb(0 0 0 / 0.45);
 }
 
 @media (min-width: 768px) {

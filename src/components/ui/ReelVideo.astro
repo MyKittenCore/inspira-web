@@ -1,0 +1,71 @@
+---
+// Reel servido como MP4 propio (S3/CloudFront en producción, public/videos/ en desarrollo).
+// A diferencia del reproductor de Instagram, éste sí se puede reproducir y pausar desde la
+// página: la tarjeta del especialista lo arranca al voltearla y "Tu primera visita" lo
+// arranca al llegar a la sección. Tiene los controles nativos, así que también se pausa a mano.
+//
+// autoplay="visible": se reproduce en silencio mientras al menos la mitad está en pantalla y
+// se pausa al salir (los navegadores sólo permiten arrancar solo un vídeo silenciado).
+// Con "reduce motion" activado no arranca solo.
+import { mediaUrl } from '@/lib/site';
+
+interface Props {
+  /** Nombre del archivo en la carpeta de medios (p. ej. "reel-abi-moreno.mp4") o URL completa. */
+  video: string;
+  /** Portada mientras carga: nombre de archivo en la carpeta de medios o URL completa. */
+  poster?: string;
+  title: string;
+  autoplay?: 'visible';
+  class?: string;
+}
+
+const { video, poster, title, autoplay, class: className } = Astro.props;
+const resolver = (archivo: string) => (/^https?:\/\//.test(archivo) ? archivo : mediaUrl(archivo));
+---
+
+<div class:list={['reel-video', className]}>
+  <video
+    src={resolver(video)}
+    poster={poster ? resolver(poster) : undefined}
+    title={title}
+    controls
+    loop
+    playsinline
+    muted={autoplay === 'visible'}
+    preload={autoplay === 'visible' ? 'metadata' : 'none'}
+    data-reel-video
+    data-autoplay={autoplay}></video>
+</div>
+
+<script>
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const observador = new IntersectionObserver(
+    (entradas) => {
+      for (const { target, isIntersecting } of entradas) {
+        const video = target as HTMLVideoElement;
+        if (isIntersecting && !quieto.matches) video.play().catch(() => {});
+        else if (!isIntersecting) video.pause();
+      }
+    },
+    { threshold: 0.5 },
+  );
+
+  for (const video of document.querySelectorAll<HTMLVideoElement>('[data-reel-video][data-autoplay="visible"]')) {
+    observador.observe(video);
+  }
+</script>
+
+<style>
+  .reel-video {
+    overflow: hidden;
+    border-radius: var(--reel-radius, 18px);
+    background: #000;
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+  }
+</style>

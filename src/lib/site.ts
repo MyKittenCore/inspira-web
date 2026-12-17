@@ -1,10 +1,13 @@
 import { PUBLIC_MEDIA_URL } from 'astro:env/client';
+import { secciones } from './version';
 
 // Datos institucionales de la clínica. Cambian muy poco, por eso viven en el código
 // y no en el panel; todo lo editable por la clínica pasa por src/lib/cms.
 
 export const clinic = {
   name: 'Inspira Estudio Dental',
+  /** Número de la documentación sanitaria ante COFEPRIS; se muestra en el inicio y en el pie. */
+  cofepris: '2509142002A00564',
   slogan: 'Nuestra inspiración es verte sonreír',
   hashtag: '#InspiraEstudioDental',
   phone: { display: '55 9714 3149', tel: '+525597143149' },
@@ -24,8 +27,12 @@ export const clinic = {
   },
   maps: {
     url: 'https://www.google.com/maps/search/?api=1&query=Inspira+Estudio+Dental&query_place_id=ChIJZ807BgT_0YUR3SrdPkclBCM',
-    reviewsUrl: 'https://maps.app.goo.gl/VGspmcsUAWbyBTPR9',
-    writeReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJZ807BgT_0YUR3SrdPkclBCM',
+    // "Ver todas las reseñas" (inicio y contacto): abre directo la pestaña de opiniones.
+    reviewsUrl:
+      'https://www.google.com/maps/place/Inspira+Estudio+Dental+-+Dentistas+en+Ciudad+de+M%C3%A9xico/@19.3687054,-99.1698903,17z/data=!4m8!3m7!1s0x85d1ff04063bcd67:0x230425473edd2add!8m2!3d19.3687054!4d-99.1698903!9m1!1b1!16s%2Fg%2F11sbycfrvb?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D',
+    // "Dejar mi reseña" (inicio) y "Dejar mi reseña en Google" (contacto): enlace que dio la clínica.
+    writeReviewUrl:
+      'https://www.google.com/maps/place//@19.3687054,-99.1698903,17z/data=!3m1!4b1!4m3!3m2!1s0x85d1ff04063bcd67:0x230425473edd2add!12e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D',
     embedUrl:
       'https://www.google.com/maps?q=Inspira+Estudio+Dental,+Calle+Amores+1618,+Del+Valle+Centro,+Ciudad+de+M%C3%A9xico&output=embed',
   },
@@ -41,10 +48,13 @@ export function mediaUrl(archivo: string): string {
   return `${PUBLIC_MEDIA_URL.replace(/\/$/, '')}/${archivo}`;
 }
 
+/** Destino de "Equipo": el apartado propio o, en la activación, la sección del inicio. */
+export const equipoHref = secciones.equipo ? '/equipo' : '/#equipo';
+
 export const nav = [
   { label: 'Inicio', href: '/' },
   { label: 'Tratamientos', href: '/tratamientos' },
-  { label: 'Equipo', href: '/equipo' },
-  { label: 'Casos', href: '/casos' },
+  { label: 'Equipo', href: equipoHref },
+  ...(secciones.casos ? [{ label: 'Casos', href: '/casos' }] : []),
   { label: 'Contacto', href: '/contacto' },
-] as const;
+];

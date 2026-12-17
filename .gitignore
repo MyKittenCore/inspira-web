@@ -18,3 +18,7 @@ npm-debug.log*
 #video
 videos-inspira/
 *.mp4
+
+retratos/
+
+.jpg*

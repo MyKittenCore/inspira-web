@@ -1,5 +1,6 @@
 ---
-// Figma › UI / Card · Tratamiento (estados Normal y Hover).
+// Figma › UI / Card · Tratamiento (estados Normal y Hover). Con `proximamente` es la variante
+// "Próximamente habilitado" (775:4050): fondo gris, icono atenuado y sin enlace.
 import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
 import Icon from '@/components/ui/Icon.astro';
 import IsotipoBadge from '@/components/ui/IsotipoBadge.astro';
@@ -7,19 +8,34 @@ import type { Tratamiento } from '@/lib/cms';
 
 interface Props {
   tratamiento: Tratamiento;
+  /** Se anuncia, pero todavía no tiene página. */
+  proximamente?: boolean;
   class?: string;
 }
 
-const { tratamiento, class: className } = Astro.props;
+const { tratamiento, proximamente = false, class: className } = Astro.props;
 ---
 
-<a href={`/tratamientos/${tratamiento.slug}`} class:list={['card-trat', className]}>
-  <EspecialidadIcon name={tratamiento.icono} size={56} />
-  <h3 class="name">{tratamiento.nombre}</h3>
-  <p class="summary">{tratamiento.resumen}</p>
-  <span class="more">Ver tratamiento <Icon name="flecha" size={16} /></span>
-  <IsotipoBadge class="badge" />
-</a>
+{
+  proximamente ? (
+    <div class:list={['card-trat', 'card-trat--proximamente', className]}>
+      <EspecialidadIcon name={tratamiento.icono} size={56} class="icon" />
+      <h3 class="name">{tratamiento.nombre}</h3>
+      <p class="summary">{tratamiento.resumen}</p>
+      <span class="chip">Próximamente habilitado</span>
+    </div>
+  ) : (
+    <a href={`/tratamientos/${tratamiento.slug}`} class:list={['card-trat', className]}>
+      <EspecialidadIcon name={tratamiento.icono} size={56} />
+      <h3 class="name">{tratamiento.nombre}</h3>
+      <p class="summary">{tratamiento.resumen}</p>
+      <span class="more">
+        Ver tratamiento <Icon name="flecha" size={16} />
+      </span>
+      <IsotipoBadge class="badge" />
+    </a>
+  )
+}
 
 <style>
   .card-trat {
@@ -29,7 +45,7 @@ const { tratamiento, class: className } = Astro.props;
     align-items: flex-start;
     gap: 14px;
     padding: 28px;
-    background: #fff;
+    background: var(--color-surface);
     border: 1px solid var(--color-grey);
     border-radius: var(--radius-sm);
     transition:
@@ -41,7 +57,7 @@ const { tratamiento, class: className } = Astro.props;
     font-weight: var(--fw-medium);
     font-size: 20px;
     line-height: 1.5;
-    color: var(--color-blue);
+    color: var(--color-accent);
   }
 
   .summary {
@@ -59,7 +75,29 @@ const { tratamiento, class: className } = Astro.props;
     font-weight: var(--fw-medium);
     font-size: 14px;
     line-height: 1.5;
-    color: var(--color-blue);
+    color: var(--color-accent);
+  }
+
+  .card-trat--proximamente {
+    background: #f6f7f9;
+  }
+
+  :global(:root[data-theme='dark']) .card-trat--proximamente {
+    background: var(--color-bg-soft);
+  }
+
+  .card-trat--proximamente :global(.icon) {
+    opacity: 0.45;
+  }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: var(--radius-pill);
+    background: rgb(131 217 248 / 0.3);
+    font-weight: var(--fw-medium);
+    font-size: 13px;
+    line-height: normal;
+    color: var(--color-accent);
   }
 
   .card-trat :global(.badge) {
@@ -76,7 +114,7 @@ const { tratamiento, class: className } = Astro.props;
   /* El borde de 1.5 px se simula con una sombra interior para no mover el contenido. */
   .card-trat:hover,
   .card-trat:focus-visible {
-    border-color: var(--color-blue);
+    border-color: var(--color-accent);
     box-shadow:
       inset 0 0 0 0.5px var(--color-blue),
       0 10px 26px rgb(38 54 173 / 0.18);

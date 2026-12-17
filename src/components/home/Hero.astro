@@ -1,18 +1,18 @@
 ---
 // Figma › Hero (EP-01, EP-02), versión con vídeo. Desktop (682:2649): titular en
-// mayúsculas sobre el vídeo del microscopio, apoyo + "Conocer tratamientos" y botón de
-// pausa. Mobile (721:5230 + 721:5236): vídeo de consulta a sangre, titular corto y el
-// texto de apoyo debajo, sobre blanco.
+// mayúsculas sobre el vídeo de la clínica (inicio-desktop.mp4, horizontal), apoyo +
+// "Conocer tratamientos" y botón de pausa. Mobile (721:5230 + 721:5236): su versión
+// vertical (inicio-mobile.mp4) a sangre, titular corto y el texto de apoyo debajo, sobre blanco.
 // La foto del primer fotograma se pinta de inmediato (LCP) y el vídeo entra encima en
 // cuanto puede reproducirse; sin JavaScript o con "reducir movimiento" queda la foto.
 import { getImage } from 'astro:assets';
 import Button from '@/components/ui/Button.astro';
-import posterConsulta from '@/assets/img/hero-consulta.jpg';
-import posterMicroscopio from '@/assets/img/hero-microscopio.jpg';
+import posterInicioDesktop from '@/assets/img/inicio-desktop.jpg';
+import posterInicioMobile from '@/assets/img/inicio-mobile.jpg';
 import { mediaUrl } from '@/lib/site';
 
-const posterDesktop = await getImage({ src: posterMicroscopio, width: 1072, format: 'webp' });
-const posterMobile = await getImage({ src: posterConsulta, width: 832, format: 'webp' });
+const posterDesktop = await getImage({ src: posterInicioDesktop, width: 1440, format: 'webp' });
+const posterMobile = await getImage({ src: posterInicioMobile, width: 828, format: 'webp' });
 const apoyo = 'En Inspira Estudio Dental combinamos atención cercana, diagnóstico preciso y tecnología para cuidar de ti.';
 ---
 
@@ -28,8 +28,8 @@ const apoyo = 'En Inspira Estudio Dental combinamos atención cercana, diagnóst
       loop
       playsinline
       preload="none"
-      data-src-desktop={mediaUrl('hero-microscopio.mp4')}
-      data-src-mobile={mediaUrl('hero-consulta.mp4')}
+      data-src-desktop={mediaUrl('inicio-desktop.mp4')}
+      data-src-mobile={mediaUrl('inicio-mobile.mp4')}
     ></video>
   </div>
   <div class="shade" aria-hidden="true"></div>
@@ -132,8 +132,7 @@ const apoyo = 'En Inspira Estudio Dental combinamos atención cercana, diagnóst
   .poster,
   .video {
     object-fit: cover;
-    /* La doctora está a la derecha del encuadre horizontal */
-    object-position: 80% center;
+    object-position: center;
   }
 
   .video {
@@ -270,9 +269,10 @@ const apoyo = 'En Inspira Estudio Dental combinamos atención cercana, diagnóst
       min-height: 808px;
     }
 
-    .poster,
+    /* El vídeo de desktop trae franjas negras de 25 px arriba y abajo (1920 × 1030 útiles):
+       un acercamiento de 5 % las deja fuera del encuadre en cualquier proporción. */
     .video {
-      object-position: center;
+      transform: scale(1.05);
     }
 
     .shade {

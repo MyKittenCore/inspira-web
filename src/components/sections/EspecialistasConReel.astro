@@ -1,0 +1,57 @@
+---
+// Figma › Especialistas con reel (activación): una tarjeta por especialista que voltea
+// a su reel de presentación (UI / Card · Especialista con reel). Se usa en el inicio
+// (755:5021, 755:7337) y en Equipo, con la misma tarjeta en los dos lados.
+// - Mobile: carrusel deslizable con 14 px entre tarjetas (Figma); desde tablet, 32 px.
+// - Desktop (desde 1200): las tres tarjetas en fila, centradas, con 81 px entre ellas como en
+//   Figma (nunca menos de 48 px).
+import EspecialistaCard from '@/components/cards/EspecialistaCard.astro';
+import type { Odontologo } from '@/lib/cms';
+
+interface Props {
+  odontologos: Odontologo[];
+}
+
+const { odontologos } = Astro.props;
+---
+
+<ul class="especialistas scroller" data-ig-zona>
+  {
+    odontologos.map((o) => (
+      <li>
+        <EspecialistaCard odontologo={o} />
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .especialistas {
+    gap: 14px;
+    align-items: stretch;
+    /* Espacio para la sombra de las tarjetas, que el carrusel recortaría */
+    margin-block: -4px -40px;
+    padding-block: 4px 40px;
+  }
+
+  .especialistas > li {
+    display: flex;
+  }
+
+  @media (min-width: 768px) {
+    .especialistas {
+      gap: 32px;
+    }
+  }
+
+  /* Las tres tarjetas de 310 px con al menos 48 px entre ellas caben en fila desde 1200 */
+  @media (min-width: 1200px) {
+    .especialistas {
+      justify-content: center;
+      gap: clamp(48px, calc((100% - 930px) / 2), 81px);
+      margin-right: 0;
+      padding-right: 0;
+      overflow: visible;
+    }
+  }
+</style>

@@ -5,7 +5,7 @@ const DEFAULT_MESSAGE =
   'Quisiera saber qué disponibilidad tienen y cuáles son los horarios para una valoración. ✨';
 
 /**
- * Enlace wa.me al número oficial (RN-03). Con `tratamiento` u `odontologo`, el mensaje
+ * Enlace de WhatsApp al número oficial (RN-03). Con `tratamiento` u `odontologo`, el mensaje
  * identifica desde dónde se originó el contacto (US-07).
  */
 export function whatsappUrl(
@@ -17,5 +17,7 @@ export function whatsappUrl(
   } else if (!options.message && options.odontologo) {
     message = `¡Hola! 😊 Vi en su página el perfil de ${options.odontologo} y me gustaría agendar una cita en Inspira Estudio Dental. ✨`;
   }
-  return `https://wa.me/${clinic.whatsapp.number}?text=${encodeURIComponent(message)}`;
+  // Se enlaza directo a api.whatsapp.com: la redirección de wa.me cambia los emojis por "�".
+  const params = new URLSearchParams({ phone: clinic.whatsapp.number, text: message });
+  return `https://api.whatsapp.com/send?${params}`;
 }
