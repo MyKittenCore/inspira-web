@@ -33,8 +33,10 @@ export const clinic = {
     // "Dejar mi reseña" (inicio) y "Dejar mi reseña en Google" (contacto): enlace que dio la clínica.
     writeReviewUrl:
       'https://www.google.com/maps/place//@19.3687054,-99.1698903,17z/data=!3m1!4b1!4m3!3m2!1s0x85d1ff04063bcd67:0x230425473edd2add!12e1?entry=ttu&g_ep=EgoyMDI2MTIwOS4wIKXMDSoASAFQAw%3D%3D',
+    // URL oficial de inserción (Compartir › Insertar un mapa) con la ficha de la clínica; la
+    // antigua maps?q=…&output=embed se dibujaba diminuta en algunos teléfonos.
     embedUrl:
-      'https://www.google.com/maps?q=Inspira+Estudio+Dental,+Calle+Amores+1618,+Del+Valle+Centro,+Ciudad+de+M%C3%A9xico&output=embed',
+      'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1882!2d-99.1698903!3d19.3687054!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x85d1ff04063bcd67%3A0x230425473edd2add!2sInspira%20Estudio%20Dental!5e0!3m2!1ses-419!2smx!4v1766000000000!5m2!1ses-419!2smx',
   },
   social: {
     instagram: 'https://www.instagram.com/inspira_estudiodental/',
@@ -43,7 +45,7 @@ export const clinic = {
   },
 } as const;
 
-/** URL de un vídeo del sitio: CloudFront en producción, public/videos/ en desarrollo. */
+/** URL de un vídeo del sitio: public/videos/ (descargado de Drive con `npm run media`) o el CDN de PUBLIC_MEDIA_URL. */
 export function mediaUrl(archivo: string): string {
   return `${PUBLIC_MEDIA_URL.replace(/\/$/, '')}/${archivo}`;
 }

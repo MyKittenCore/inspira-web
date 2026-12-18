@@ -48,19 +48,29 @@ reseñas copiadas a mano en `seed/index.ts` y deja un aviso `[reseñas]` en el l
 Las reseñas sólo se actualizan cuando el sitio se reconstruye: conviene disparar el build hook de
 Netlify de forma periódica (por ejemplo, una vez al día).
 
-## Vídeos
+## Multimedia (Google Drive)
 
-Los `.mp4` no se versionan (`.gitignore`). Los originales están en `docs/documentos-graficos/videos-inspira/`
-y el sitio los pide a `PUBLIC_MEDIA_URL` (CloudFront en producción):
+Las fotos y los vídeos del sitio viven en la carpeta compartida de Google Drive `src`
+(acceso "Cualquier persona con el enlace") y **no se versionan**. [media.drive.json](media.drive.json)
+dice qué archivo de Drive va a qué ruta del proyecto, y `npm run media` los descarga. Corre solo
+antes de `npm run dev` y `npm run build`, así que cada build de Netlify toma la versión vigente.
 
-| Archivo publicado | Original | Dónde se usa |
+| En Drive | En el proyecto | Dónde se usa |
 |---|---|---|
-| `inicio-desktop.mp4` | `videos-inspira/inicio-desktop.mp4` | Hero del inicio, desktop (horizontal) |
-| `inicio-mobile.mp4` | `videos-inspira/inicio-mobile.mp4` | Hero del inicio, mobile (vertical) |
-| `tour.mp4` | `videos-inspira/tour-inspira1.mp4` | Recorrido por la clínica (galería de instalaciones); se descarga sólo al pulsar reproducir |
+| `src/inicio-desktop.jpg`, `src/inicio-mobile.jpg` | `src/assets/img/` | Portada del hero mientras carga el vídeo |
+| `src/tour-poster.jpg` | `src/assets/img/` | Portada del recorrido |
+| `src/equipo/*.jpg` | `src/assets/img/equipo/` | Retratos (tarjeta) y recortes cuadrados `-perfil` (perfil) |
+| `src/videos/inicio-desktop.mp4` | `public/videos/` | Hero del inicio, desktop (horizontal) |
+| `src/videos/inicio-mobile.mp4` | `public/videos/` | Hero del inicio, mobile (vertical) |
+| `src/videos/tour-natural.mp4` | `public/videos/` | Recorrido por la clínica; se reproduce al llegar a la sección |
 
-En desarrollo, copia esos dos archivos a `public/videos/` con los nombres publicados. Si un vídeo no
-carga, el hero se queda con su foto (el primer fotograma), sin romper la página.
+- **Cambiar un archivo:** en Drive, clic derecho → *Administrar versiones* → *Subir nueva versión*.
+  Así conserva su id y basta con reconstruir (en local, `npm run media -- --force`). Si en cambio
+  se sube como archivo nuevo, hay que poner su id en `media.drive.json`.
+- **Agregar uno:** súbelo a la carpeta y agrega su id y su destino a `media.drive.json`.
+- Los `.mp4` se reordenan al descargarse para que empiecen a reproducirse sin bajarse completos.
+- Si `PUBLIC_MEDIA_URL` apunta a un CDN, los vídeos se piden ahí y el script ya no los descarga.
+- Si un vídeo no carga, el hero se queda con su portada, sin romper la página.
 
 ## Modelo de contenido (panel)
 

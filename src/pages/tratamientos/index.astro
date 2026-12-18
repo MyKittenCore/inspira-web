@@ -25,8 +25,8 @@ const textos = esActivacion
   ? {
       descripcion:
         'Ortodoncia con brackets metálicos y estéticos, alineadores invisibles y ortopedia infantil en Col. del Valle, CDMX. Niños y adultos, valoración por WhatsApp.',
-      reels: 'Reels de nuestro Instagram que explican la ortodoncia y comparten datos curiosos. Se reproducen aquí mismo, sin salir del sitio.',
-      reelsMobile: 'Reels de nuestro Instagram que explican la ortodoncia y comparten datos curiosos.',
+      reels: 'Reels de nuestro Instagram que explican nuestros tratamientos y comparten datos curiosos. Se reproducen aquí mismo, sin salir del sitio.',
+      reelsMobile: 'Reels de nuestro Instagram que explican nuestros tratamientos y comparten datos curiosos.',
     }
   : {
       descripcion:
@@ -40,7 +40,7 @@ const textos = esActivacion
   <PageHeader
     eyebrow="Tratamientos"
     title="Todo lo que podemos hacer por ti"
-    lead="Tratamientos con especialistas propios. Si no sabes cuál necesitas, escríbenos por WhatsApp y te orientamos sin costo."
+    lead="Tratamientos con especialistas propios. Si no sabes cuál necesitas, escríbenos por WhatsApp y te orientamos."
     leadMobile="Tratamientos con especialistas propios."
   />
 
@@ -72,7 +72,7 @@ const textos = esActivacion
   <ReelsSection
     variante="general"
     reels={reels}
-    tratamientos={tratamientos}
+    tratamientos={[...tratamientos, ...proximamente]}
     titulo="Conoce sobre los tratamientos"
     descripcion={textos.reels}
     descripcionMobile={textos.reelsMobile}

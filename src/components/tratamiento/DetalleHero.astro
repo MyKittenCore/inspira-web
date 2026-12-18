@@ -111,7 +111,9 @@ const { detalle } = tratamiento;
     color: var(--color-accent);
   }
 
+  /* El panel puede separar las oraciones en líneas: se respetan los saltos */
   .descripcion {
+    white-space: pre-line;
     font-weight: var(--fw-light);
     font-size: 16px;
     line-height: 1.7;

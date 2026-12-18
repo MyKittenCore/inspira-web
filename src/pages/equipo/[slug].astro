@@ -6,7 +6,7 @@ import TratamientoCard from '@/components/cards/TratamientoCard.astro';
 import Button from '@/components/ui/Button.astro';
 import Icon from '@/components/ui/Icon.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { esImagenLocal, getOdontologos, getTratamientos, type Odontologo } from '@/lib/cms';
+import { esImagenLocal, getOdontologos, getTratamientos, getTratamientosProximamente, type Odontologo } from '@/lib/cms';
 import { whatsappUrl } from '@/lib/whatsapp';
 import { equipoHref } from '@/lib/site';
 
@@ -22,7 +22,14 @@ interface Props {
 const { odontologo: o } = Astro.props;
 // El perfil usa el recorte cuadrado si existe; la tarjeta siempre usa el retrato vertical.
 const retrato = o.fotoPerfil ?? o.foto;
-const tratamientos = (await getTratamientos()).filter((t) => o.tratamientos.includes(t.slug));
+// Publicados enlazan a su página; los anunciados ("Próximamente habilitado") se muestran sin enlace.
+const [publicados, anunciados] = await Promise.all([getTratamientos(), getTratamientosProximamente()]);
+const tratamientos = [
+  ...publicados.map((t) => ({ t, proximamente: false })),
+  ...anunciados.map((t) => ({ t, proximamente: true })),
+]
+  .filter(({ t }) => o.tratamientos.includes(t.slug))
+  .sort((a, b) => o.tratamientos.indexOf(a.t.slug) - o.tratamientos.indexOf(b.t.slug));
 const datos = [
   { etiqueta: 'Cédula profesional', valor: o.cedula },
   { etiqueta: 'Cédula de especialidad', valor: o.cedulaEspecialidad },
@@ -131,9 +138,9 @@ const persona = {
             Tratamientos que realiza
           </h2>
           <ul class="grid">
-            {tratamientos.map((t) => (
+            {tratamientos.map(({ t, proximamente }) => (
               <li>
-                <TratamientoCard tratamiento={t} />
+                <TratamientoCard tratamiento={t} proximamente={proximamente} />
               </li>
             ))}
           </ul>

@@ -14,6 +14,7 @@
 // Mientras la cara del reel está a la vista, la tarjeta conserva el borde azul del hover.
 import { Image } from 'astro:assets';
 import Icon from '@/components/ui/Icon.astro';
+import InstagramButton from '@/components/ui/InstagramButton.astro';
 import InstagramEmbed from '@/components/ui/InstagramEmbed.astro';
 import Button from '@/components/ui/Button.astro';
 import IsotipoBadge from '@/components/ui/IsotipoBadge.astro';
@@ -109,8 +110,9 @@ const perfil = `/equipo/${odontologo.slug}`;
             <span class="pending">Vídeo pendiente de enlazar</span>
           </div>
         )}
-        <div class="more-row">
+        <div class="more-row more-row--reel">
           <Button href={perfil} variant="secondary" class="perfil-btn">Ver perfil</Button>
+          <InstagramButton href={reel.url} label={`Ver el reel de ${odontologo.nombre} en Instagram`} />
         </div>
       </div>
     )
@@ -364,6 +366,13 @@ const perfil = `/equipo/${odontologo.slug}`;
     position: static;
   }
 
+  /* El enlace cubre toda la cara (foto incluida) con su ::after. Si el botón se mueve al
+     presionarlo, el transform lo vuelve el bloque contenedor del ::after, que se encoge al
+     tamaño del botón: el clic empezaba en el enlace y terminaba en la foto, y no navegaba. */
+  .card-esp .more-row :global(.perfil-btn--tarjeta:active) {
+    transform: none;
+  }
+
   .more-row :global(.perfil-btn--tarjeta)::after {
     content: '';
     position: absolute;
@@ -433,6 +442,12 @@ const perfil = `/equipo/${odontologo.slug}`;
   .card-esp[data-estado='perfil']:has(.perfil-btn--tarjeta:focus-visible) .photo :global(.badge) {
     opacity: 1;
     transform: scale(1);
+  }
+
+  /* Botón de Instagram junto a "Ver perfil" en la cara del reel (56 px, el alto del botón) */
+  .more-row--reel {
+    align-items: center;
+    gap: 12px;
   }
 
   /* Cara del reel (788:660): chevron arriba y el reel de 264 px de ancho */

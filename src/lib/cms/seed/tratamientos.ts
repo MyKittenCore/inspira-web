@@ -25,7 +25,6 @@ export const tratamientos: Tratamiento[] = [
       datos: [
         { etiqueta: 'Duración', valor: '1 a 2 años según el plan' },
         { etiqueta: 'Fases', valor: '5, encadenadas' },
-        { etiqueta: 'Valoración', valor: 'Sin costo' },
       ],
       consiste: [
         'El diseño de sonrisa no es un procedimiento suelto: es un tratamiento integral que ordena en fases todo lo que tu boca necesita. Primero la salud, después la función, luego la estética y, al final, la ortodoncia que fija el resultado. Por eso es el tratamiento en el que más tiempo nos acompañas.',
@@ -120,12 +119,16 @@ export const tratamientos: Tratamiento[] = [
     orden: 2,
     detalle: {
       nombreEnFrase: 'ortodoncia',
-      descripcion:
-        'Alineamos tus dientes y corregimos la mordida con brackets metálicos o estéticos, alineadores invisibles u ortopedia maxilar, en niños y adultos, según lo que tu caso necesite.',
+      // Cada oración va en su propia línea (el hero respeta los saltos de línea).
+      descripcion: [
+        'La ortodoncia corrige la posición de tus dientes y tu mordida.',
+        'Se realiza mediante brackets o alineadores transparentes.',
+        'Mejora la masticación, la salud bucal y la estética facial.',
+        'El objetivo es lograr una sonrisa saludable, funcional y armónica.',
+      ].join('\n'),
       datos: [
         { etiqueta: 'Duración', valor: '12 a 24 meses' },
-        { etiqueta: 'Sesiones', valor: 'Cada 4 semanas' },
-        { etiqueta: 'Valoración', valor: 'Sin costo' },
+        { etiqueta: 'Sesiones', valor: 'Cada 2 a 4 semanas' },
       ],
       consiste: [
         'La ortodoncia corrige la posición de los dientes y la forma en que muerdes. Con una fuerza suave y constante, los dientes se van desplazando hasta llegar a la posición correcta.',
@@ -171,7 +174,7 @@ export const tratamientos: Tratamiento[] = [
         },
         {
           titulo: 'Seguimiento',
-          descripcion: 'Citas cada cuatro semanas para ajustar y revisar el avance hasta terminar.',
+          descripcion: 'Citas cada 2 a 4 semanas, según tu avance, para ajustar y revisar tu tratamiento hasta terminar.',
         },
       ],
       videoDescripcion:
@@ -202,9 +205,44 @@ export const tratamientos: Tratamiento[] = [
             'No. Los brackets se utilizan durante el tiempo necesario para corregir tu sonrisa. Al finalizar, deberás utilizar retenedores para mantener los resultados.',
         },
         {
+          pregunta: '¿Puedo realizarme un tratamiento de ortodoncia después de los 30 o 40 años?',
+          respuesta:
+            '¡Por supuesto! La ortodoncia puede realizarse a cualquier edad, siempre que las condiciones de salud dental y periodontal sean adecuadas.',
+        },
+        {
+          pregunta: '¿Los alineadores pueden corregir dientes encimados?',
+          respuesta:
+            'Sí. Los alineadores transparentes pueden corregir diferentes grados de apiñamiento, dependiendo de cada diagnóstico.',
+        },
+        {
+          pregunta: '¿Puedo cerrar los espacios entre mis dientes?',
+          respuesta:
+            'Sí. Tanto los brackets como los alineadores pueden ayudar a cerrar espacios y mejorar la armonía de tu sonrisa.',
+        },
+        {
           pregunta: '¿Necesito extraerme dientes para realizar ortodoncia?',
           respuesta:
             'No siempre. Las extracciones dependen del espacio disponible, la posición dental y las características de tu rostro y mordida.',
+        },
+        {
+          pregunta: '¿Puedo realizarme un blanqueamiento durante la ortodoncia?',
+          respuesta:
+            'Depende del sistema utilizado. Generalmente recomendamos realizar el blanqueamiento al finalizar el tratamiento con brackets para conseguir resultados uniformes.',
+        },
+        {
+          pregunta: '¿Qué pasa si ya tuve brackets y mis dientes volvieron a moverse?',
+          respuesta:
+            'Es posible corregir nuevamente su posición mediante un tratamiento de ortodoncia. Los alineadores pueden ser una alternativa en determinados casos.',
+        },
+        {
+          pregunta: '¿Puedo realizar ortodoncia si tengo coronas o implantes?',
+          respuesta:
+            'En muchos casos sí. Es necesario evaluar las restauraciones existentes y planificar cuidadosamente los movimientos dentales.',
+        },
+        {
+          pregunta: '¿La ortodoncia puede cambiar mi perfil facial?',
+          respuesta:
+            'Algunos movimientos dentales pueden modificar el perfil facial. Por eso, realizamos una valoración integral para buscar armonía entre dientes, labios y rostro.',
         },
         {
           pregunta: '¿Cómo sé si necesito ortodoncia?',
@@ -319,30 +357,27 @@ export const tratamientos: Tratamiento[] = [
 // `cuidados`: consejos en el detalle de cada tratamiento. Los de ortodoncia son los de la
 // clínica; los demás, sin URL todavía, se ven con el relleno del diseño (sólo versión completa).
 export const reels: Reel[] = [
+  // "Conoce sobre los tratamientos" (apartado Tratamientos). Los de tratamientos anunciados
+  // como "Próximamente" también se muestran ahí (ver getReels).
   {
-    tema: 'Qué hace una ortodoncista, con la Dra. Abi Moreno',
-    tratamiento: 'ortodoncia',
+    tema: 'No dejes que una molestia dental escale',
+    tratamiento: 'endodoncia',
     tipo: 'educativo',
-    url: 'https://www.instagram.com/reels/DVZvdpcD0gp/',
+    url: 'https://www.instagram.com/reel/DeZ2fEopj2f/',
   },
   {
-    tema: 'Mandíbula inferior adelantada: cómo ayuda la ortodoncia',
-    tratamiento: 'ortodoncia',
+    tema: 'Diseño digital de sonrisa: visualiza tu nueva sonrisa',
+    tratamiento: 'diseno-de-sonrisa',
     tipo: 'educativo',
-    url: 'https://www.instagram.com/reels/Ddjbu2iBNLs/',
+    url: 'https://www.instagram.com/reel/DdrorL_vWB8/',
   },
   {
     tema: 'Alineadores invisibles: sonríe sin brackets',
     tratamiento: 'ortodoncia',
     tipo: 'educativo',
-    url: 'https://www.instagram.com/reels/Dc31_HYv3Db/',
+    url: 'https://www.instagram.com/reel/Dc31_HYv3Db/',
   },
-  {
-    tema: '¿Brackets o alineadores?',
-    tratamiento: 'ortodoncia',
-    tipo: 'educativo',
-    url: 'https://www.instagram.com/reels/DbWOWmVh7cr/',
-  },
+  // "Consejos para este tratamiento" (detalle de Ortodoncia).
   {
     tema: 'Usa tus retenedores con constancia',
     tratamiento: 'ortodoncia',
@@ -361,12 +396,21 @@ export const reels: Reel[] = [
     tipo: 'cuidados',
     url: 'https://www.instagram.com/reels/DbKHk55Bra3/',
   },
+  {
+    tema: '¿Brackets o alineadores?',
+    tratamiento: 'ortodoncia',
+    tipo: 'cuidados',
+    url: 'https://www.instagram.com/reel/DbWOWmVh7cr/',
+  },
+  {
+    tema: 'Tu primera semana con alineadores',
+    tratamiento: 'ortodoncia',
+    tipo: 'cuidados',
+    url: 'https://www.instagram.com/reel/DbcJJd0Bd9q/',
+  },
   { tema: 'Mantén tu blanqueamiento por más tiempo', tratamiento: 'blanqueamiento-dental', tipo: 'cuidados' },
   { tema: 'La técnica correcta de cepillado', tratamiento: 'prevencion-dental', tipo: 'cuidados' },
   { tema: 'Cuidados después de un implante', tratamiento: 'implantologia', tipo: 'cuidados' },
-  { tema: 'Cómo se planea un diseño de sonrisa', tratamiento: 'diseno-de-sonrisa', tipo: 'educativo' },
-  { tema: 'Qué son las carillas y cuándo se usan', tratamiento: 'diseno-de-sonrisa', tipo: 'educativo' },
-  { tema: 'Por qué la ortodoncia va al final', tratamiento: 'diseno-de-sonrisa', tipo: 'educativo' },
 ];
 
 export const preguntasTratamientos = [

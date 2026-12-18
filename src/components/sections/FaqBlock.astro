@@ -4,7 +4,6 @@
 // <details> despliega sin recargar la página y funciona sin JavaScript.
 // En el detalle de un tratamiento lleva descripción y el botón va antes del texto.
 import Button from '@/components/ui/Button.astro';
-import Icon from '@/components/ui/Icon.astro';
 import type { Pregunta } from '@/lib/cms';
 import { whatsappUrl } from '@/lib/whatsapp';
 
@@ -72,11 +71,8 @@ const jsonLd = {
           ))}
         </div>
         <div class:list={['more', { 'more--button-first': botonPrimero }]}>
-          <span class="more-icon only-desktop">
-            <Icon name="whatsapp" size={22} />
-          </span>
           <p class="more-text only-desktop">{cierre}</p>
-          <Button href={whatsapp} variant="secondary" blockMobile class="more-btn">
+          <Button href={whatsapp} variant="secondary" icon="whatsapp" iconSize={20} blockMobile class="more-btn">
             Preguntar por WhatsApp
           </Button>
         </div>
@@ -211,11 +207,6 @@ const jsonLd = {
     display: flex;
     align-items: center;
     gap: 20px;
-  }
-
-  .more-icon {
-    display: flex;
-    color: var(--color-accent);
   }
 
   .more-text {

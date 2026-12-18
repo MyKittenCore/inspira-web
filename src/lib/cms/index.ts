@@ -71,7 +71,11 @@ let reelsCache: Promise<Reel[]> | undefined;
 
 export async function getReels(options: { tratamiento?: string; tipo?: TipoReel } = {}) {
   reelsCache ??= (strapiEnabled ? fetchReels() : Promise.resolve(seed.reels)).then((items) =>
-    items.filter((r) => publicado(r.tratamiento)),
+    // Los consejos van en el detalle, que sólo existe si el tratamiento está publicado; el
+    // contenido educativo también vale para los anunciados como "Próximamente".
+    items.filter(
+      (r) => publicado(r.tratamiento) || (r.tipo === 'educativo' && tratamientosProximamente.includes(r.tratamiento)),
+    ),
   );
   const all = await reelsCache;
   return all.filter(

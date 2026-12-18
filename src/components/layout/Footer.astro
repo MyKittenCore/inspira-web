@@ -66,7 +66,11 @@ const year = new Date().getFullYear();
     <div class="legal">
       <p>
         © {year} {clinic.name} · COFEPRIS {clinic.cofepris}
-        <span class="only-mobile">{" "}· <a href="/aviso-de-privacidad">Aviso de privacidad</a></span>
+      </p>
+      <p class="legal-mobile only-mobile">
+        <a href="/aviso-de-privacidad">Aviso de privacidad</a>
+        <span aria-hidden="true">·</span>
+        <a href="/terminos-de-uso">Términos de uso</a>
       </p>
       <p class="legal-links only-desktop">
         <a href="/aviso-de-privacidad">Aviso de privacidad</a>
@@ -145,6 +149,19 @@ const year = new Date().getFullYear();
     text-decoration: underline;
   }
 
+  /* Mobile: los dos enlaces legales en su propia línea, bajo el copyright */
+  .legal-mobile {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .legal-mobile a {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
   @media (min-width: 768px) {
     .site-footer {
       background: var(--color-blue);
@@ -217,7 +234,7 @@ const year = new Date().getFullYear();
   /* El pie mobile de Figma es oscuro; entre 768 y 1023 ya se usa el azul de desktop. */
   @media (min-width: 768px) and (max-width: 1023px) {
     .legal .only-mobile {
-      display: none;
+      display: none !important;
     }
 
     .legal-links.only-desktop {

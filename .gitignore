@@ -22,3 +22,7 @@ videos-inspira/
 retratos/
 
 .jpg*
+# multimedia que viene de Google Drive (media.drive.json → npm run media)
+/src/assets/img/
+/public/videos/
+*.descarga

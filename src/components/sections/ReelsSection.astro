@@ -70,15 +70,18 @@ const id = `reels-${variante}`;
                 <span class="only-mobile">Contenido nuevo cada semana.</span>
               </span>
             </a>
-            <Button href={clinic.social.instagram} variant="secondary" blockMobile>
+            <Button href={clinic.social.instagram} variant="secondary" icon="instagram" iconSize={20} blockMobile>
               <span class="only-desktop">Ver más en {clinic.social.instagramHandle}</span>
               <span class="only-mobile">Ver más en Instagram</span>
             </Button>
           </div>
         ) : (
-          <a class="more only-desktop" href={clinic.social.instagram} target="_blank" rel="noopener">
-            <Icon name="instagram" size={20} /> Ver más consejos en {clinic.social.instagramHandle}
-          </a>
+          <div class="more">
+            <Button href={clinic.social.instagram} variant="secondary" icon="instagram" iconSize={20} blockMobile>
+              <span class="only-desktop">Ver más consejos en {clinic.social.instagramHandle}</span>
+              <span class="only-mobile">Ver más en Instagram</span>
+            </Button>
+          </div>
         )}
       </div>
     </section>
@@ -170,18 +173,9 @@ const id = `reels-${variante}`;
     color: var(--color-muted);
   }
 
+  /* Enlace a Instagram del detalle: el mismo botón de contorno que la invitación general */
   .more {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    font-weight: var(--fw-medium);
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--color-accent);
-  }
-
-  .more:hover {
-    text-decoration: underline;
+    display: flex;
   }
 
   @media (min-width: 768px) {
@@ -231,9 +225,30 @@ const id = `reels-${variante}`;
     }
 
     .cards {
-      display: grid;
-      grid-template-columns: repeat(4, 302px);
       gap: 24px;
+    }
+
+    /* Rejilla: una columna por reel (hasta 302 px), siempre que quepan. Si no (5 o más reels
+       antes de 1280 px), se queda como carrusel deslizable. */
+    .cards:not(:has(> li:nth-child(5))) {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 302px);
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+
+    .cards:not(:has(> li:nth-child(5))) li {
+      width: auto;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .cards {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 302px);
       margin: 0;
       padding: 0;
       overflow: visible;

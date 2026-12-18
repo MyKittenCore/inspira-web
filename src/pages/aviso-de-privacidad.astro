@@ -1,0 +1,193 @@
+---
+// Aviso de privacidad integral (enlazado desde el pie de página).
+// BORRADOR: estructura conforme a la Ley Federal de Protección de Datos Personales en Posesión
+// de los Particulares (DOF 20-mar-2025). La redacción legal final la valida la clínica o su
+// asesor (cotización, fase 13). Mientras `borrador` sea true, la página muestra el aviso de
+// borrador, resalta en amarillo los datos pendientes y queda fuera de los buscadores.
+import DocumentoLegal from '@/components/sections/DocumentoLegal.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { clinic } from '@/lib/site';
+
+const borrador = true;
+const actualizacion = 'Pendiente';
+
+const domicilio = `${clinic.address.street}, ${clinic.address.neighborhood}, ${clinic.address.city}`;
+
+const indice = [
+  { id: 'responsable', titulo: 'Quién es responsable de tus datos' },
+  { id: 'datos', titulo: 'Qué datos personales recabamos' },
+  { id: 'finalidades', titulo: 'Para qué usamos tus datos' },
+  { id: 'negativa', titulo: 'Cómo negarte a los usos secundarios' },
+  { id: 'transferencias', titulo: 'Con quién compartimos tus datos' },
+  { id: 'arco', titulo: 'Tus derechos ARCO' },
+  { id: 'revocacion', titulo: 'Revocar tu consentimiento o limitar el uso' },
+  { id: 'imagenes', titulo: 'Fotografías y casos clínicos' },
+  { id: 'sitio', titulo: 'Este sitio web, cookies y servicios de terceros' },
+  { id: 'cambios', titulo: 'Cambios a este aviso' },
+  { id: 'autoridad', titulo: 'Autoridad en protección de datos' },
+];
+---
+
+<BaseLayout
+  title="Aviso de privacidad"
+  description={`Cómo ${clinic.name} recaba, usa y protege tus datos personales y cómo ejercer tus derechos ARCO.`}
+  noindex={borrador}
+>
+  <PageHeader
+    eyebrow="Aviso de privacidad"
+    title="Tus datos, en buenas manos"
+    lead="Te explicamos qué datos personales recabamos, para qué los usamos y cómo puedes ejercer tus derechos sobre ellos."
+  />
+
+  <DocumentoLegal indice={indice} actualizacion={actualizacion} borrador={borrador} etiquetaIndice="del aviso">
+    <h2 id="responsable">1. Quién es responsable de tus datos</h2>
+    <p>
+      <mark class="pendiente">[Nombre completo o razón social del responsable]</mark>, que opera con el nombre
+      comercial <strong>{clinic.name}</strong> (en adelante, «Inspira»), con domicilio en {domicilio}, es responsable
+      del tratamiento de tus datos personales y de su protección.
+    </p>
+    <p>
+      Para cualquier asunto relacionado con tus datos puedes contactar a{' '}
+      <mark class="pendiente">[nombre o área encargada de datos personales]</mark> en{' '}
+      <a href={`mailto:${clinic.email}`}>{clinic.email}</a> o al <a href={`tel:${clinic.phone.tel}`}>{clinic.phone.display}</a>.
+    </p>
+
+    <h2 id="datos">2. Qué datos personales recabamos</h2>
+    <p>
+      Recabamos tus datos cuando nos escribes por WhatsApp, nos llamas, nos envías un correo o acudes a la clínica.
+      Según el servicio, pueden incluir:
+    </p>
+    <ul>
+      <li><strong>Identificación:</strong> nombre, fecha de nacimiento, edad y sexo.</li>
+      <li><strong>Contacto:</strong> teléfono, número de WhatsApp, correo electrónico y domicilio.</li>
+      <li>
+        <strong>Facturación:</strong> RFC, razón social, régimen fiscal y domicilio fiscal, sólo si solicitas factura.
+      </li>
+      <li>
+        <strong>Contacto de emergencia y tutor:</strong> nombre y teléfono; en el caso de menores de edad, los datos de
+        su madre, padre o tutor. <mark class="pendiente">[confirmar]</mark>
+      </li>
+    </ul>
+    <p>
+      Para brindarte atención odontológica también tratamos <strong>datos personales sensibles</strong> sobre tu salud:
+      historia clínica, padecimientos, alergias, medicamentos, diagnósticos, radiografías, tomografías, modelos,
+      escaneos intraorales y fotografías clínicas. Estos datos se tratan con medidas de seguridad reforzadas y sólo con
+      tu consentimiento expreso y por escrito, que te pedimos en la clínica antes de iniciar cualquier tratamiento.
+    </p>
+    <p>
+      El sitio web no tiene formularios: no recabamos datos personales a través de él.
+    </p>
+
+    <h2 id="finalidades">3. Para qué usamos tus datos</h2>
+    <p>Usamos tus datos para estas <strong>finalidades necesarias</strong> para la relación que tienes con nosotros:</p>
+    <ul>
+      <li>Agendar, confirmar y dar seguimiento a tus citas.</li>
+      <li>Valorarte, diagnosticarte, elaborar tu plan de tratamiento y brindarte atención odontológica.</li>
+      <li>Integrar y conservar tu expediente clínico conforme a la NOM-004-SSA3-2012.</li>
+      <li>Darte presupuestos, cobrar los servicios y, si lo pides, emitir tu factura.</li>
+      <li>Coordinar estudios o trabajos con laboratorios, centros de imagen o especialistas cuando tu tratamiento lo requiera.</li>
+      <li>Contactarte en caso de una urgencia relacionada con tu tratamiento.</li>
+      <li>Cumplir las obligaciones legales, sanitarias y fiscales que nos aplican.</li>
+    </ul>
+    <p>
+      Además, si no te opones, usaremos tus datos para estas <strong>finalidades secundarias</strong>, que no son
+      necesarias para atenderte:
+    </p>
+    <ul>
+      <li>Enviarte recordatorios de revisiones y limpiezas periódicas.</li>
+      <li>Enviarte información sobre promociones, tratamientos y novedades de la clínica.</li>
+      <li>Pedirte tu opinión sobre la atención recibida.</li>
+      <li><mark class="pendiente">[confirmar si hay otras]</mark></li>
+    </ul>
+
+    <h2 id="negativa">4. Cómo negarte a los usos secundarios</h2>
+    <p>
+      Si no quieres que usemos tus datos para las finalidades secundarias, puedes decírnoslo al momento de registrarte
+      en la clínica o en cualquier momento después, escribiendo a <a href={`mailto:${clinic.email}`}>{clinic.email}</a>.
+      Tu negativa no afectará la atención que recibes.
+    </p>
+
+    <h2 id="transferencias">5. Con quién compartimos tus datos</h2>
+    <p>Sólo compartimos tus datos cuando es necesario para atenderte o cuando la ley lo exige:</p>
+    <ul>
+      <li>
+        Laboratorios dentales, centros de radiología e imagen y especialistas interconsultantes, para realizar los
+        estudios o trabajos de tu tratamiento.
+      </li>
+      <li>Aseguradoras, cuando tú lo solicitas para hacer válida tu póliza. <mark class="pendiente">[confirmar]</mark></li>
+      <li>Autoridades sanitarias, fiscales o judiciales, cuando la ley lo requiere.</li>
+    </ul>
+    <p>
+      Estas transferencias no requieren tu consentimiento porque son necesarias para tu atención médica o para cumplir
+      una obligación legal. No vendemos ni rentamos tus datos.
+    </p>
+    <p>
+      También nos apoyamos en proveedores que tratan datos por cuenta nuestra y bajo nuestras instrucciones, como
+      servicios de mensajería, agenda, expediente electrónico y facturación{' '}
+      <mark class="pendiente">[confirmar cuáles se usan]</mark>.
+    </p>
+
+    <h2 id="arco">6. Tus derechos ARCO</h2>
+    <p>Tienes derecho a:</p>
+    <ul>
+      <li><strong>Acceder</strong> a los datos que tenemos sobre ti y saber cómo los usamos.</li>
+      <li><strong>Rectificarlos</strong> si son inexactos o están incompletos.</li>
+      <li><strong>Cancelarlos</strong> cuando consideres que no se usan conforme a la ley.</li>
+      <li><strong>Oponerte</strong> a su uso para fines específicos.</li>
+    </ul>
+    <p>
+      Para ejercerlos, envía tu solicitud a <a href={`mailto:${clinic.email}`}>{clinic.email}</a> con tu nombre, un medio
+      para responderte, una identificación oficial (o la de tu representante legal y el documento que lo acredite), la
+      descripción clara de los datos y del derecho que quieres ejercer, y cualquier documento que ayude a localizarlos.
+    </p>
+    <p>
+      Te responderemos en un plazo máximo de 20 días hábiles a partir de que recibamos tu solicitud y, si procede, la
+      haremos efectiva dentro de los 15 días hábiles siguientes.
+    </p>
+    <p>
+      Algunos datos del expediente clínico no pueden cancelarse antes de tiempo: la NOM-004-SSA3-2012 nos obliga a
+      conservarlo al menos cinco años a partir del último acto médico.
+    </p>
+
+    <h2 id="revocacion">7. Revocar tu consentimiento o limitar el uso</h2>
+    <p>
+      Puedes revocar el consentimiento que nos diste o pedirnos que limitemos el uso de tus datos (por ejemplo, dejar de
+      recibir promociones) por el mismo medio de la sección anterior. Ten en cuenta que, si revocas el consentimiento
+      para las finalidades necesarias, es posible que no podamos seguir atendiéndote, y que algunos datos debemos
+      conservarlos por obligación legal.
+    </p>
+
+    <h2 id="imagenes">8. Fotografías y casos clínicos</h2>
+    <p>
+      Las fotografías clínicas forman parte de tu expediente. Sólo las publicaremos en este sitio o en nuestras redes
+      sociales —por ejemplo, como casos de «antes y después»— si nos das tu consentimiento por escrito para ese fin, y
+      procuraremos que no se te pueda identificar. Puedes retirar ese consentimiento en cualquier momento y retiraremos
+      las imágenes de los medios que administramos.
+    </p>
+
+    <h2 id="sitio">9. Este sitio web, cookies y servicios de terceros</h2>
+    <p>
+      Este sitio no usa cookies propias ni herramientas de analítica o publicidad. Sólo guarda en tu navegador si
+      prefieres el modo claro u oscuro, y ese dato no sale de tu dispositivo.
+    </p>
+    <p>
+      Algunas secciones muestran contenido de terceros —videos de Instagram y el mapa de Google Maps— que puede usar
+      sus propias cookies cuando lo reproduces o lo consultas. Ese tratamiento se rige por los avisos de privacidad de
+      Meta y Google. Al escribirnos por WhatsApp también aplican las políticas de privacidad de WhatsApp.
+    </p>
+
+    <h2 id="cambios">10. Cambios a este aviso</h2>
+    <p>
+      Podemos actualizar este aviso por cambios en la ley, en nuestros servicios o en nuestras prácticas. Publicaremos
+      siempre la versión vigente en esta página, con su fecha de actualización, y la tendremos disponible en la
+      recepción de la clínica.
+    </p>
+
+    <h2 id="autoridad">11. Autoridad en protección de datos</h2>
+    <p>
+      Si consideras que tu derecho a la protección de datos personales ha sido vulnerado, puedes acudir ante la
+      Secretaría Anticorrupción y Buen Gobierno, autoridad encargada de vigilar el cumplimiento de la ley en la materia.
+    </p>
+  </DocumentoLegal>
+</BaseLayout>

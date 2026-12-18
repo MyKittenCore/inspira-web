@@ -1,0 +1,52 @@
+---
+// Botón circular con el logo de Instagram que abre un reel en Instagram (pestaña nueva).
+// Mismo contorno y hover que el botón secundario. Se usa en las tarjetas de especialistas
+// (56 px, a la altura de "Ver perfil") y en las tarjetas de reels (44 px).
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props {
+  href: string;
+  /** Texto para lectores de pantalla, p. ej. "Ver el reel de … en Instagram". */
+  label: string;
+  size?: number;
+  iconSize?: number;
+  class?: string;
+}
+
+const { href, label, size = 56, iconSize = 22, class: className } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={['ig-btn', className]}
+  style={`--ig-btn-size: ${size}px`}
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label={label}
+  title="Ver en Instagram"
+>
+  <Icon name="instagram" size={iconSize} />
+</a>
+
+<style>
+  .ig-btn {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--ig-btn-size);
+    height: var(--ig-btn-size);
+    border: 1.5px solid var(--color-accent);
+    border-radius: 50%;
+    color: var(--color-accent);
+    transition:
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease),
+      border-color 0.2s var(--ease);
+  }
+
+  .ig-btn:hover {
+    border-color: var(--color-blue);
+    background: var(--color-blue);
+    color: #fff;
+  }
+</style>

@@ -209,7 +209,7 @@ export interface Instalacion {
   subtitulo: string;
   icono?: IconoEspecialidad;
   media?: Imagen | ImagenLocal;
-  /** Sólo en tipo 'video': archivo en PUBLIC_MEDIA_URL (p. ej. tour.mp4). `media` es su portada. */
+  /** Sólo en tipo 'video': archivo en PUBLIC_MEDIA_URL (p. ej. tour-natural.mp4). `media` es su portada. */
   video?: string;
 }
 

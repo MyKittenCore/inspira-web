@@ -1,0 +1,159 @@
+---
+// Términos de uso del sitio (enlazados desde el pie de página).
+// BORRADOR: términos para un sitio informativo de una clínica dental en México. La redacción
+// legal final la valida la clínica o su asesor (cotización, fase 13). Mientras `borrador` sea
+// true, la página muestra la nota de borrador, resalta los datos pendientes y queda fuera de
+// los buscadores.
+import DocumentoLegal from '@/components/sections/DocumentoLegal.astro';
+import PageHeader from '@/components/sections/PageHeader.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { clinic } from '@/lib/site';
+
+const borrador = true;
+const actualizacion = 'Pendiente';
+
+const domicilio = `${clinic.address.street}, ${clinic.address.neighborhood}, ${clinic.address.city}`;
+
+const indice = [
+  { id: 'aceptacion', titulo: 'Aceptación de estos términos' },
+  { id: 'quienes', titulo: 'Quiénes somos' },
+  { id: 'informacion', titulo: 'La información de este sitio' },
+  { id: 'citas', titulo: 'Citas, presupuestos y atención' },
+  { id: 'resultados', titulo: 'Resultados, casos y reseñas' },
+  { id: 'propiedad', titulo: 'Propiedad intelectual' },
+  { id: 'terceros', titulo: 'Enlaces y contenido de terceros' },
+  { id: 'uso', titulo: 'Uso adecuado del sitio' },
+  { id: 'responsabilidad', titulo: 'Limitación de responsabilidad' },
+  { id: 'privacidad', titulo: 'Privacidad' },
+  { id: 'cambios', titulo: 'Cambios a estos términos' },
+  { id: 'ley', titulo: 'Ley aplicable y jurisdicción' },
+  { id: 'contacto', titulo: 'Contacto' },
+];
+---
+
+<BaseLayout
+  title="Términos de uso"
+  description={`Condiciones para usar el sitio web de ${clinic.name}: alcance de la información, citas, propiedad intelectual y contacto.`}
+  noindex={borrador}
+>
+  <PageHeader
+    eyebrow="Términos de uso"
+    title="Reglas claras para usar este sitio"
+    lead="Estas condiciones explican el alcance de la información que publicamos y cómo puedes usar este sitio."
+  />
+
+  <DocumentoLegal indice={indice} actualizacion={actualizacion} borrador={borrador} etiquetaIndice="de los términos">
+    <h2 id="aceptacion">1. Aceptación de estos términos</h2>
+    <p>
+      Al navegar por este sitio aceptas estos términos de uso. Si no estás de acuerdo con ellos, te pedimos que no lo
+      utilices. Estos términos se aplican sólo al sitio web; la atención en la clínica se rige además por los
+      consentimientos y documentos que firmes con nosotros.
+    </p>
+
+    <h2 id="quienes">2. Quiénes somos</h2>
+    <p>
+      Este sitio pertenece a <mark class="pendiente">[nombre completo o razón social del titular]</mark>, que opera con el
+      nombre comercial <strong>{clinic.name}</strong> (en adelante, «Inspira»), con domicilio en {domicilio}. La clínica
+      cuenta con documentación sanitaria ante COFEPRIS con número {clinic.cofepris}.
+    </p>
+
+    <h2 id="informacion">3. La información de este sitio</h2>
+    <p>
+      Los textos, videos y preguntas frecuentes de este sitio son <strong>informativos y generales</strong>. No sustituyen
+      una valoración, un diagnóstico ni una indicación de un odontólogo: cada caso es distinto y sólo una consulta
+      presencial permite definir el tratamiento adecuado para ti.
+    </p>
+    <p>
+      Procuramos que la información sea correcta y esté actualizada, pero puede cambiar sin aviso previo. Si tienes una
+      urgencia dental o médica, comunícate con nosotros o acude al servicio de urgencias más cercano.
+    </p>
+
+    <h2 id="citas">4. Citas, presupuestos y atención</h2>
+    <ul>
+      <li>
+        Las citas se agendan por WhatsApp o por teléfono y dependen de la disponibilidad de la agenda. Una cita está
+        confirmada sólo cuando te la confirmamos por alguno de esos medios.
+      </li>
+      <li>
+        Si necesitas cancelar o cambiar tu cita, avísanos con la mayor anticipación posible.{' '}
+        <mark class="pendiente">[confirmar si hay un plazo mínimo o un cargo por cancelación]</mark>
+      </li>
+      <li>
+        Este sitio no publica precios. El costo de cada tratamiento se define en un presupuesto personalizado después de tu
+        valoración. <mark class="pendiente">[confirmar vigencia de los presupuestos]</mark>
+      </li>
+      <li>
+        Los tiempos de tratamiento que mencionamos (por ejemplo, la frecuencia de las citas de ortodoncia) son aproximados
+        y dependen de tu caso y de que sigas las indicaciones de tu especialista.
+      </li>
+    </ul>
+
+    <h2 id="resultados">5. Resultados, casos y reseñas</h2>
+    <p>
+      Los resultados de un tratamiento varían de persona a persona. Los casos, videos y testimonios que mostramos ilustran
+      experiencias reales, pero no garantizan un resultado idéntico en ti.
+    </p>
+    <p>
+      Las reseñas que mostramos provienen de Google y reflejan la opinión de quien las escribió. Sólo publicamos fotografías
+      de pacientes con su consentimiento por escrito.
+    </p>
+
+    <h2 id="propiedad">6. Propiedad intelectual</h2>
+    <p>
+      La marca Inspira, el logotipo, los textos, fotografías, videos, ilustraciones y el diseño de este sitio pertenecen a
+      Inspira o se usan con autorización de sus titulares. Puedes verlos y compartir enlaces a ellos, pero no copiarlos,
+      modificarlos, distribuirlos ni usarlos con fines comerciales sin nuestro permiso por escrito.
+    </p>
+
+    <h2 id="terceros">7. Enlaces y contenido de terceros</h2>
+    <p>
+      El sitio muestra o enlaza servicios de terceros, como Instagram, Google Maps, las reseñas de Google y WhatsApp. No
+      controlamos esos servicios ni somos responsables de su contenido, su disponibilidad o el uso que hagan de tus datos;
+      al usarlos aplican sus propios términos y avisos de privacidad.
+    </p>
+
+    <h2 id="uso">8. Uso adecuado del sitio</h2>
+    <p>Al usar este sitio te comprometes a no:</p>
+    <ul>
+      <li>Usarlo con fines ilícitos o que afecten los derechos de otras personas.</li>
+      <li>Intentar acceder sin autorización a sus sistemas o interferir con su funcionamiento.</li>
+      <li>Copiar su contenido de forma masiva o automatizada.</li>
+      <li>Hacerte pasar por Inspira o por alguien de nuestro equipo.</li>
+    </ul>
+
+    <h2 id="responsabilidad">9. Limitación de responsabilidad</h2>
+    <p>
+      Hacemos lo posible para que el sitio funcione sin interrupciones y sin errores, pero no podemos garantizarlo. En la
+      medida que lo permita la ley, Inspira no es responsable de los daños derivados de usar el sitio, de no poder usarlo
+      o de decisiones tomadas sólo con base en su información general sin una valoración profesional.
+    </p>
+    <p>
+      Nada de lo anterior limita los derechos que te otorga la Ley Federal de Protección al Consumidor ni la
+      responsabilidad profesional que tenemos en la atención que te brindamos.
+    </p>
+
+    <h2 id="privacidad">10. Privacidad</h2>
+    <p>
+      El tratamiento de tus datos personales se explica en nuestro <a href="/aviso-de-privacidad">Aviso de privacidad</a>.
+    </p>
+
+    <h2 id="cambios">11. Cambios a estos términos</h2>
+    <p>
+      Podemos actualizar estos términos en cualquier momento. La versión vigente es la publicada en esta página, con su
+      fecha de actualización. Si sigues usando el sitio después de un cambio, se entiende que aceptas la nueva versión.
+    </p>
+
+    <h2 id="ley">12. Ley aplicable y jurisdicción</h2>
+    <p>
+      Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Para cualquier controversia, las partes se
+      someten a los tribunales competentes de la Ciudad de México, sin perjuicio de los derechos que te correspondan como
+      consumidor ante la Procuraduría Federal del Consumidor (PROFECO).
+    </p>
+
+    <h2 id="contacto">13. Contacto</h2>
+    <p>
+      Si tienes dudas sobre estos términos, escríbenos a <a href={`mailto:${clinic.email}`}>{clinic.email}</a> o llámanos
+      al <a href={`tel:${clinic.phone.tel}`}>{clinic.phone.display}</a>.
+    </p>
+  </DocumentoLegal>
+</BaseLayout>

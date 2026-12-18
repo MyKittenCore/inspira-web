@@ -7,6 +7,7 @@ import Button from '@/components/ui/Button.astro';
 import CarouselDots from '@/components/ui/CarouselDots.astro';
 import EspecialidadIcon from '@/components/ui/EspecialidadIcon.astro';
 import Icon from '@/components/ui/Icon.astro';
+import InstagramButton from '@/components/ui/InstagramButton.astro';
 import InstagramEmbed from '@/components/ui/InstagramEmbed.astro';
 import ReelVideo from '@/components/ui/ReelVideo.astro';
 import SectionHeading from '@/components/ui/SectionHeading.astro';
@@ -37,16 +38,29 @@ const embed = instagramEmbedUrl(reel.url);
     <div class="layout">
       <aside class="side">
         {
-          reel.video ? (
-            <ReelVideo
-              video={reel.video}
-              poster={reel.poster}
-              title={`Reel: ${reel.titulo}`}
-              autoplay="visible"
-              class="reel-embed"
-            />
-          ) : embed ? (
-            <InstagramEmbed src={embed} title={`Reel de Instagram: ${reel.titulo}`} class="reel-embed" />
+          reel.video || embed ? (
+            <article class="reel-card">
+              {reel.video ? (
+                <ReelVideo
+                  video={reel.video}
+                  poster={reel.poster}
+                  title={`Reel: ${reel.titulo}`}
+                  autoplay="visible"
+                  class="reel-embed"
+                />
+              ) : (
+                <InstagramEmbed src={embed!} title={`Reel de Instagram: ${reel.titulo}`} class="reel-embed" />
+              )}
+              <div class="reel-body">
+                <div class="reel-text">
+                  <h3>{reel.titulo}</h3>
+                  <p>Míralo también en Instagram</p>
+                </div>
+                {reel.url && (
+                  <InstagramButton href={reel.url} label={`Ver el reel "${reel.titulo}" en Instagram`} size={44} iconSize={20} />
+                )}
+              </div>
+            </article>
           ) : (
             <a class="reel" href={reel.url} target="_blank" rel="noopener">
               <span class="reel-tag">
@@ -285,9 +299,52 @@ const embed = instagramEmbedUrl(reel.url);
     color: var(--color-muted);
   }
 
+  /* Tarjeta del reel: mismo marco y pie que las tarjetas de reels de Tratamientos */
+  .reel-card {
+    overflow: hidden;
+    padding-bottom: 20px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-grey);
+    border-radius: var(--radius-sm);
+  }
+
+  .reel-card :global(.reel-embed) {
+    border: 0;
+    border-bottom: 1px solid var(--color-grey);
+    border-radius: 0;
+  }
+
+  .reel-body {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px 20px 0;
+    line-height: 1.45;
+  }
+
+  .reel-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .reel-text h3 {
+    font-weight: var(--fw-medium);
+    font-size: 16px;
+    color: var(--color-accent);
+  }
+
+  .reel-text p {
+    font-weight: var(--fw-light);
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
   @media (min-width: 768px) {
     .reel,
-    .side :global(.reel-embed) {
+    .reel-card {
       max-width: 348px;
     }
   }

@@ -5,9 +5,12 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "predev": "node scripts/media-drive.mjs",
     "build": "astro check && astro build",
+    "prebuild": "node scripts/media-drive.mjs",
     "preview": "astro preview",
     "check": "astro check",
+    "media": "node scripts/media-drive.mjs",
     "astro": "astro"
   },
   "dependencies": {

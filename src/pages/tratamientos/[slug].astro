@@ -35,7 +35,7 @@ const categoriaCasos = secciones.casos
   : undefined;
 ---
 
-<BaseLayout title={nombre} description={detalle?.descripcion ?? tratamiento.resumen}>
+<BaseLayout title={nombre} description={(detalle?.descripcion ?? tratamiento.resumen).replace(/\s*\n\s*/g, " ")}>
   <DetalleHero
     tratamiento={tratamiento}
     casosHref={categoriaCasos && `/casos?categoria=${categoriaCasos.slug}`}
@@ -55,7 +55,10 @@ const categoriaCasos = secciones.casos
             tratamientos={tratamientos}
           />
         )}
-        <DetalleVideo video={detalle.video} descripcion={detalle.videoDescripcion} tratamiento={enFrase} />
+        {/* "El proceso en vídeo" sólo aparece cuando el tratamiento tiene su vídeo cargado */}
+        {detalle.video && (
+          <DetalleVideo video={detalle.video} descripcion={detalle.videoDescripcion} tratamiento={enFrase} />
+        )}
         {detalle.cuidados.length > 0 && <DetalleCuidados cuidados={detalle.cuidados} />}
         <ReelsSection
           variante="tratamiento"

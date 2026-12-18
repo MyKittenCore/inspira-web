@@ -32,6 +32,11 @@ const { cuidados } = Astro.props;
     padding-block: 44px;
   }
 
+  /* Justo después de "Cómo es el proceso" (sin vídeo entre ambos) basta el margen de ese bloque */
+  :global(.pasos-sec) + .cuidados {
+    padding-top: 0;
+  }
+
   .stack {
     display: flex;
     flex-direction: column;
@@ -68,8 +73,9 @@ const { cuidados } = Astro.props;
 
   @media (min-width: 768px) {
     .cards {
-      grid-template-columns: repeat(3, 1fr);
-      align-items: start;
+      /* Columnas del mismo ancho y tarjetas de la misma altura en cada fila */
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: stretch;
       gap: 24px;
     }
   }

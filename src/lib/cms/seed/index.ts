@@ -14,10 +14,11 @@ import type {
   Valor,
 } from '../types';
 import { preguntasTratamientos } from './tratamientos';
-import retratoAbi from '@/assets/img/equipo/dra-abi-moreno.jpg';
+import retratoAbi from '@/assets/img/equipo/dra-abigail-moreno.jpg';
 import retratoAzul from '@/assets/img/equipo/dra-azul-gomez.jpg';
 import retratoJose from '@/assets/img/equipo/dr-jose-lopez.jpg';
-import perfilAbi from '@/assets/img/equipo/dra-abi-moreno-perfil.jpg';
+import perfilAbi from '@/assets/img/equipo/dra-abigail-moreno-perfil.jpg';
+import perfilAzul from '@/assets/img/equipo/dra-azul-gomez-perfil.jpg';
 import perfilJose from '@/assets/img/equipo/dr-jose-lopez-perfil.jpg';
 import portadaTour from '@/assets/img/tour-poster.jpg';
 
@@ -47,6 +48,7 @@ export const odontologos: Odontologo[] = [
     slug: 'azul-gonzalez-gomez',
     nombre: 'Dra. Azul González Gómez',
     foto: { src: retratoAzul, alt: 'Retrato de la Dra. Azul González Gómez' },
+    fotoPerfil: { src: perfilAzul, alt: 'Retrato de la Dra. Azul González Gómez' },
     especialidad: 'Endodoncia microscópica',
     cedula: '10440497',
     titulo: 'Cirujana Dentista especialista en endodoncia microscópica',
@@ -87,7 +89,7 @@ export const odontologos: Odontologo[] = [
       'Práctica clínica enfocada en las áreas de Implantología y rehabilitación oral.',
     ],
     trayectoriaEnLista: true,
-    tratamientos: ['implantologia', 'rehabilitacion-oral'],
+    tratamientos: ['diseno-de-sonrisa', 'implantologia', 'rehabilitacion-oral'],
     reel: { url: 'https://www.instagram.com/reel/DVe1stmAdAA/', titulo: 'Conoce al Dr. José López' },
   },
 ];
@@ -152,7 +154,7 @@ export const preguntasFrecuentes: PreguntaFrecuente[] = [
     seccion: 'contacto',
     orden: 3,
     pregunta: '¿Qué formas de pago aceptan?',
-    respuesta: 'Efectivo, tarjeta de débito y tarjeta de crédito. Si necesitas factura, pídela al momento de pagar.',
+    respuesta: 'Efectivo, tarjeta de débito, tarjeta de crédito y transferencia bancaria. Si necesitas factura, pídela al momento de pagar.',
   },
   {
     seccion: 'casos',
@@ -297,7 +299,7 @@ export const instalaciones: Instalacion[] = [
     tipo: 'video',
     titulo: 'Recorrido por la clínica',
     subtitulo: 'Conoce nuestras instalaciones',
-    video: 'tour.mp4',
+    video: 'tour-natural.mp4',
     media: { src: portadaTour, alt: 'Recepción de Inspira Estudio Dental' },
   },
   { tipo: 'foto', titulo: 'Microscopio clínico', subtitulo: 'Mayor magnificación y detalle', icono: 'endodoncia' },

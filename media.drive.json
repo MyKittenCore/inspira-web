@@ -1,0 +1,18 @@
+{
+  "$comentario": "Archivos multimedia que el sitio toma de Google Drive (carpeta compartida 'src', con acceso 'Cualquier persona con el enlace'). `npm run media` los descarga en `destino`; corre solo antes de `npm run dev` y `npm run build`. Para cambiar un archivo, sube la nueva versión en Drive con 'Administrar versiones' (conserva el id) o cambia aquí el id.",
+  "carpeta": "https://drive.google.com/drive/folders/1ildOUilCFS_Dbv8PKUNWiQNw39RqcbhD",
+  "archivos": [
+    { "drive": "src/inicio-desktop.jpg", "id": "1lL7dRxJNmfXwBiViClw-tMC2I1x37k47", "destino": "src/assets/img/inicio-desktop.jpg" },
+    { "drive": "src/inicio-mobile.jpg", "id": "1boKH8b5to3c9wegEiuyCriRRn9e2loc0", "destino": "src/assets/img/inicio-mobile.jpg" },
+    { "drive": "src/tour-poster.jpg", "id": "1Y7tZ0SCL-k-wqqDqn4l6BV5os0hgumvu", "destino": "src/assets/img/tour-poster.jpg" },
+    { "drive": "src/equipo/dra-abigail-moreno.jpg", "id": "1HtkHFUvIAqjpKQxmQcIP7mpLHGGbkJSP", "destino": "src/assets/img/equipo/dra-abigail-moreno.jpg" },
+    { "drive": "src/equipo/dra-abigail-moreno-perfil.jpg", "id": "1KfuizyphTlR0qZclzOJS1g4Ptxj22UNi", "destino": "src/assets/img/equipo/dra-abigail-moreno-perfil.jpg" },
+    { "drive": "src/equipo/dra-azul-gomez.jpg", "id": "1bm968W1JOJAvbwCitsU2ju4od016N2xE", "destino": "src/assets/img/equipo/dra-azul-gomez.jpg" },
+    { "drive": "src/equipo/dra-azul-gomez-perfil.jpg", "id": "1WURSbFmwNAAHmfRTr9G4YGquxh2QhdI2", "destino": "src/assets/img/equipo/dra-azul-gomez-perfil.jpg" },
+    { "drive": "src/equipo/dr-jose-lopez.jpg", "id": "1bX95OyKsG87gCb9eobdHVwG5I9Y84xar", "destino": "src/assets/img/equipo/dr-jose-lopez.jpg" },
+    { "drive": "src/equipo/dr-jose-lopez-perfil.jpg", "id": "1ooWs_7GgxN3XFxPCaaHgyLMgapYzwZ3N", "destino": "src/assets/img/equipo/dr-jose-lopez-perfil.jpg" },
+    { "drive": "src/videos/inicio-desktop.mp4", "id": "1pvbcpTZaOjDiOyds67Q7Ml67mEXA2hwm", "destino": "public/videos/inicio-desktop.mp4" },
+    { "drive": "src/videos/inicio-mobile.mp4", "id": "1Gf0etwl_cfMSJ-6aFQ-V3UeAWqxRUIY1", "destino": "public/videos/inicio-mobile.mp4" },
+    { "drive": "src/videos/tour-natural.mp4", "id": "1FRbE7Ndhch74-0BduGyexmjAPG8tRCtf", "destino": "public/videos/tour-natural.mp4" }
+  ]
+}
